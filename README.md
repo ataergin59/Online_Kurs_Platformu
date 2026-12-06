@@ -24,4 +24,18 @@ Eğitmenlerin kurs ve kurs bölümleri (dersler) oluşturabildiği, öğrenciler
 - **Bölüm (Ders)**
 - **Kayıt** (öğrenci ↔ kurs)
 
-> Kurulum adımları, ekran görüntüleri ve örnek kullanıcılar proje ilerledikçe eklenecektir.
+## Geliştirme Ortamı (taslak)
+
+1. PostgreSQL'i başlatın: `.env.example` dosyasını `.env` olarak kopyalayıp şifreyi girin, ardından `docker compose up -d`.
+2. `backend/src/OnlineKurs.Api/appsettings.Development.example.json` dosyasını `appsettings.Development.json` olarak kopyalayıp bağlantı cümlesini ve JWT anahtarını doldurun.
+3. Veritabanını oluşturun:
+   ```bash
+   cd backend
+   dotnet tool restore
+   dotnet ef database update -p src/OnlineKurs.Api
+   ```
+4. API'yi çalıştırın: `dotnet run --project src/OnlineKurs.Api` → Swagger: http://localhost:5096/swagger
+
+Veritabanı şeması: `database/schema.sql` (EF Core migration'larından üretilmiştir).
+
+> Ekran görüntüleri ve örnek kullanıcılar proje ilerledikçe eklenecektir.

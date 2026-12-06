@@ -1,0 +1,17 @@
+# Geliştirme ortamı için PostgreSQL. Değerler .env dosyasından okunur (.env.example'a bakın).
+services:
+  db:
+    image: postgres:16
+    container_name: online_kurs_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-online_kurs}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD .env içinde tanımlanmalı}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:
