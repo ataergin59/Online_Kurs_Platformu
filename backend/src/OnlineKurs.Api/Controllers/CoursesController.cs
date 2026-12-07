@@ -1,0 +1,178 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using OnlineKurs.Api.Data;
+using OnlineKurs.Api.Dtos;
+using OnlineKurs.Api.Entities;
+using OnlineKurs.Api.Services;
+
+namespace OnlineKurs.Api.Controllers;
+
+[ApiController]
+[Route("api/courses")]
+public class CoursesController : ControllerBase
+{
+    private readonly AppDbContext _db;
+    private readonly ICurrentUser _current;
+
+    public CoursesController(AppDbContext db, ICurrentUser current)
+    {
+        _db = db;
+        _current = current;
+    }
+
+    /// <summary>Kursları sayfalı olarak listeler.</summary>
+    /// <remarks>Yayınlanmamış kursları yalnızca Admin ve kursun sahibi olan eğitmen görebilir.</remarks>
+    [HttpGet]
+    [ProducesResponseType(typeof(PagedResult<CourseListItemDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<PagedResult<CourseListItemDto>>> GetAll([FromQuery] CourseQuery query)
+    {
+        var courses = await VisibleCourses();
+
+        var total = await courses.CountAsync();
+        var items = await courses
+            .OrderByDescending(c => c.CreatedAt)
+            .Skip((query.Page - 1) * query.PageSize)
+            .Take(query.PageSize)
+            .Select(c => new CourseListItemDto(
+                c.Id, c.Title, c.Category, c.Level, c.Price, c.IsPublished,
+                c.InstructorId, c.Instructor.User.FullName,
+                c.Lessons.Count, c.Enrollments.Count, c.CreatedAt))
+            .ToListAsync();
+
+        return Ok(new PagedResult<CourseListItemDto>(items, query.Page, query.PageSize, total));
+    }
+
+    /// <summary>Kurs detayını ve bölüm listesini döner.</summary>
+    [HttpGet("{id:int}")]
+    [ProducesResponseType(typeof(CourseDetailDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<CourseDetailDto>> GetById(int id)
+    {
+        var dto = await (await VisibleCourses())
+            .Where(c => c.Id == id)
+            .Select(c => new CourseDetailDto(
+                c.Id, c.Title, c.Description, c.Category, c.Level, c.Price, c.IsPublished,
+                c.InstructorId, c.Instructor.User.FullName, c.Enrollments.Count,
+                c.CreatedAt, c.UpdatedAt,
+                c.Lessons.OrderBy(l => l.OrderNo)
+                    .Select(l => new LessonSummaryDto(l.Id, l.Title, l.DurationMinutes, l.OrderNo))
+                    .ToList()))
+            .FirstOrDefaultAsync();
+
+        return dto is null ? NotFound() : Ok(dto);
+    }
+
+    /// <summary>Yeni kurs oluşturur (Eğitmen veya Admin).</summary>
+    [HttpPost]
+    [Authorize(Roles = $"{Roles.Instructor},{Roles.Admin}")]
+    [ProducesResponseType(typeof(CourseDetailDto), StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    public async Task<ActionResult<CourseDetailDto>> Create(CourseUpsertRequest request)
+    {
+        int instructorId;
+        if (_current.IsAdmin)
+        {
+            if (request.InstructorId is null)
+                return ValidationError(nameof(request.InstructorId), "Admin kurs oluştururken eğitmen seçmelidir.");
+            if (!await _db.Instructors.AnyAsync(i => i.Id == request.InstructorId))
+                return ValidationError(nameof(request.InstructorId), "Seçilen eğitmen bulunamadı.");
+            instructorId = request.InstructorId.Value;
+        }
+        else
+        {
+            var own = await _current.GetInstructorIdAsync();
+            if (own is null) return Forbid();
+            instructorId = own.Value;
+        }
+
+        var course = new Course { InstructorId = instructorId };
+        Apply(course, request);
+        _db.Courses.Add(course);
+        await _db.SaveChangesAsync();
+
+        var created = await GetById(course.Id);
+        return CreatedAtAction(nameof(GetById), new { id = course.Id }, (created.Result as OkObjectResult)?.Value);
+    }
+
+    /// <summary>Kursu günceller (kursun sahibi eğitmen veya Admin).</summary>
+    [HttpPut("{id:int}")]
+    [Authorize(Roles = $"{Roles.Instructor},{Roles.Admin}")]
+    [ProducesResponseType(typeof(CourseDetailDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<CourseDetailDto>> Update(int id, CourseUpsertRequest request)
+    {
+        var course = await _db.Courses.FindAsync(id);
+        if (course is null) return NotFound();
+        if (!await CanManage(course)) return Forbid();
+
+        if (_current.IsAdmin && request.InstructorId is not null && request.InstructorId != course.InstructorId)
+        {
+            if (!await _db.Instructors.AnyAsync(i => i.Id == request.InstructorId))
+                return ValidationError(nameof(request.InstructorId), "Seçilen eğitmen bulunamadı.");
+            course.InstructorId = request.InstructorId.Value;
+        }
+
+        Apply(course, request);
+        course.UpdatedAt = DateTime.UtcNow;
+        await _db.SaveChangesAsync();
+
+        return await GetById(id);
+    }
+
+    /// <summary>Kursu siler (kursun sahibi eğitmen veya Admin).</summary>
+    [HttpDelete("{id:int}")]
+    [Authorize(Roles = $"{Roles.Instructor},{Roles.Admin}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Delete(int id)
+    {
+        var course = await _db.Courses.FindAsync(id);
+        if (course is null) return NotFound();
+        if (!await CanManage(course)) return Forbid();
+
+        _db.Courses.Remove(course);
+        await _db.SaveChangesAsync();
+        return NoContent();
+    }
+
+    // ---------- yardımcılar ----------
+
+    private async Task<IQueryable<Course>> VisibleCourses()
+    {
+        var q = _db.Courses.AsNoTracking();
+        if (_current.IsAdmin) return q;
+
+        var instructorId = await _current.GetInstructorIdAsync();
+        return instructorId is null
+            ? q.Where(c => c.IsPublished)
+            : q.Where(c => c.IsPublished || c.InstructorId == instructorId);
+    }
+
+    private async Task<bool> CanManage(Course course) =>
+        _current.IsAdmin || (await _current.GetInstructorIdAsync()) == course.InstructorId;
+
+    private static void Apply(Course course, CourseUpsertRequest r)
+    {
+        course.Title = r.Title.Trim();
+        course.Description = r.Description?.Trim() ?? string.Empty;
+        course.Category = r.Category.Trim();
+        course.Level = r.Level;
+        course.Price = r.Price;
+        course.IsPublished = r.IsPublished;
+    }
+
+    private ActionResult ValidationError(string field, string message)
+    {
+        ModelState.AddModelError(field, message);
+        return ValidationProblem(ModelState);
+    }
+}
