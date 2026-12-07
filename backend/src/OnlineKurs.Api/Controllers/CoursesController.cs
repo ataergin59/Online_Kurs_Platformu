@@ -21,18 +21,17 @@ public class CoursesController : ControllerBase
         _current = current;
     }
 
-    /// <summary>Kursları sayfalı olarak listeler.</summary>
+    /// <summary>Kursları arama, filtre ve sıralama seçenekleriyle sayfalı olarak listeler.</summary>
     /// <remarks>Yayınlanmamış kursları yalnızca Admin ve kursun sahibi olan eğitmen görebilir.</remarks>
     [HttpGet]
     [ProducesResponseType(typeof(PagedResult<CourseListItemDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<PagedResult<CourseListItemDto>>> GetAll([FromQuery] CourseQuery query)
     {
-        var courses = await VisibleCourses();
+        var courses = ApplyFilters(await VisibleCourses(), query);
 
         var total = await courses.CountAsync();
-        var items = await courses
-            .OrderByDescending(c => c.CreatedAt)
+        var items = await ApplySort(courses, query.Sort)
             .Skip((query.Page - 1) * query.PageSize)
             .Take(query.PageSize)
             .Select(c => new CourseListItemDto(
@@ -42,6 +41,19 @@ public class CoursesController : ControllerBase
             .ToListAsync();
 
         return Ok(new PagedResult<CourseListItemDto>(items, query.Page, query.PageSize, total));
+    }
+
+    /// <summary>Görünür kurslarda kullanılan kategorileri döner (filtre menüsü için).</summary>
+    [HttpGet("categories")]
+    [ProducesResponseType(typeof(IEnumerable<string>), StatusCodes.Status200OK)]
+    public async Task<ActionResult<IEnumerable<string>>> GetCategories()
+    {
+        var categories = await (await VisibleCourses())
+            .Select(c => c.Category)
+            .Distinct()
+            .OrderBy(c => c)
+            .ToListAsync();
+        return Ok(categories);
     }
 
     /// <summary>Kurs detayını ve bölüm listesini döner.</summary>
@@ -156,6 +168,40 @@ public class CoursesController : ControllerBase
             ? q.Where(c => c.IsPublished)
             : q.Where(c => c.IsPublished || c.InstructorId == instructorId);
     }
+
+    private static IQueryable<Course> ApplyFilters(IQueryable<Course> q, CourseQuery query)
+    {
+        if (!string.IsNullOrWhiteSpace(query.Search))
+        {
+            // LIKE joker karakterleri kaçışlanır; değer EF Core tarafından parametre olarak gönderilir.
+            var term = "%" + EscapeLike(query.Search.Trim()) + "%";
+            q = q.Where(c => EF.Functions.ILike(c.Title, term, "\\") ||
+                             EF.Functions.ILike(c.Description, term, "\\"));
+        }
+        if (!string.IsNullOrWhiteSpace(query.Category))
+        {
+            var category = query.Category.Trim().ToLower();
+            q = q.Where(c => c.Category.ToLower() == category);
+        }
+        if (query.Level is not null) q = q.Where(c => c.Level == query.Level);
+        if (query.InstructorId is not null) q = q.Where(c => c.InstructorId == query.InstructorId);
+        if (query.MinPrice is not null) q = q.Where(c => c.Price >= query.MinPrice);
+        if (query.MaxPrice is not null) q = q.Where(c => c.Price <= query.MaxPrice);
+        return q;
+    }
+
+    private static IQueryable<Course> ApplySort(IQueryable<Course> q, string sort) => sort switch
+    {
+        "oldest" => q.OrderBy(c => c.CreatedAt).ThenBy(c => c.Id),
+        "title" => q.OrderBy(c => c.Title).ThenBy(c => c.Id),
+        "price_asc" => q.OrderBy(c => c.Price).ThenBy(c => c.Id),
+        "price_desc" => q.OrderByDescending(c => c.Price).ThenBy(c => c.Id),
+        "popular" => q.OrderByDescending(c => c.Enrollments.Count).ThenBy(c => c.Id),
+        _ => q.OrderByDescending(c => c.CreatedAt).ThenByDescending(c => c.Id)
+    };
+
+    private static string EscapeLike(string value) =>
+        value.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_");
 
     private async Task<bool> CanManage(Course course) =>
         _current.IsAdmin || (await _current.GetInstructorIdAsync()) == course.InstructorId;
