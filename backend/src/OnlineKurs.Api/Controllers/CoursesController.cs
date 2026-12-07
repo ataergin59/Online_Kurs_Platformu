@@ -14,11 +14,13 @@ public class CoursesController : ControllerBase
 {
     private readonly AppDbContext _db;
     private readonly ICurrentUser _current;
+    private readonly ICourseAccess _access;
 
-    public CoursesController(AppDbContext db, ICurrentUser current)
+    public CoursesController(AppDbContext db, ICurrentUser current, ICourseAccess access)
     {
         _db = db;
         _current = current;
+        _access = access;
     }
 
     /// <summary>Kursları arama, filtre ve sıralama seçenekleriyle sayfalı olarak listeler.</summary>
@@ -28,7 +30,7 @@ public class CoursesController : ControllerBase
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<PagedResult<CourseListItemDto>>> GetAll([FromQuery] CourseQuery query)
     {
-        var courses = ApplyFilters(await VisibleCourses(), query);
+        var courses = ApplyFilters(await _access.VisibleCoursesAsync(), query);
 
         var total = await courses.CountAsync();
         var items = await ApplySort(courses, query.Sort)
@@ -48,7 +50,7 @@ public class CoursesController : ControllerBase
     [ProducesResponseType(typeof(IEnumerable<string>), StatusCodes.Status200OK)]
     public async Task<ActionResult<IEnumerable<string>>> GetCategories()
     {
-        var categories = await (await VisibleCourses())
+        var categories = await (await _access.VisibleCoursesAsync())
             .Select(c => c.Category)
             .Distinct()
             .OrderBy(c => c)
@@ -62,7 +64,7 @@ public class CoursesController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<CourseDetailDto>> GetById(int id)
     {
-        var dto = await (await VisibleCourses())
+        var dto = await (await _access.VisibleCoursesAsync())
             .Where(c => c.Id == id)
             .Select(c => new CourseDetailDto(
                 c.Id, c.Title, c.Description, c.Category, c.Level, c.Price, c.IsPublished,
@@ -122,7 +124,7 @@ public class CoursesController : ControllerBase
     {
         var course = await _db.Courses.FindAsync(id);
         if (course is null) return NotFound();
-        if (!await CanManage(course)) return Forbid();
+        if (!await _access.CanManageAsync(course.InstructorId)) return Forbid();
 
         if (_current.IsAdmin && request.InstructorId is not null && request.InstructorId != course.InstructorId)
         {
@@ -149,7 +151,7 @@ public class CoursesController : ControllerBase
     {
         var course = await _db.Courses.FindAsync(id);
         if (course is null) return NotFound();
-        if (!await CanManage(course)) return Forbid();
+        if (!await _access.CanManageAsync(course.InstructorId)) return Forbid();
 
         _db.Courses.Remove(course);
         await _db.SaveChangesAsync();
@@ -157,17 +159,6 @@ public class CoursesController : ControllerBase
     }
 
     // ---------- yardımcılar ----------
-
-    private async Task<IQueryable<Course>> VisibleCourses()
-    {
-        var q = _db.Courses.AsNoTracking();
-        if (_current.IsAdmin) return q;
-
-        var instructorId = await _current.GetInstructorIdAsync();
-        return instructorId is null
-            ? q.Where(c => c.IsPublished)
-            : q.Where(c => c.IsPublished || c.InstructorId == instructorId);
-    }
 
     private static IQueryable<Course> ApplyFilters(IQueryable<Course> q, CourseQuery query)
     {
@@ -202,9 +193,6 @@ public class CoursesController : ControllerBase
 
     private static string EscapeLike(string value) =>
         value.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_");
-
-    private async Task<bool> CanManage(Course course) =>
-        _current.IsAdmin || (await _current.GetInstructorIdAsync()) == course.InstructorId;
 
     private static void Apply(Course course, CourseUpsertRequest r)
     {

@@ -47,6 +47,7 @@ builder.Services.AddScoped<IPasswordHasher, BcryptPasswordHasher>();
 builder.Services.AddScoped<ITokenService, JwtTokenService>();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUser, CurrentUser>();
+builder.Services.AddScoped<ICourseAccess, CourseAccessService>();
 
 // ---------- API + Swagger ----------
 builder.Services.AddControllers()
