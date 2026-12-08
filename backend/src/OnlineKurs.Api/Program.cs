@@ -77,13 +77,22 @@ builder.Services.AddSwaggerGen(c =>
     });
 });
 
+builder.Services.AddProblemDetails();
+
 var app = builder.Build();
+
+// Beklenmeyen hatalarda yığın izi yerine standart ProblemDetails (500) döner.
+app.UseExceptionHandler();
+app.UseStatusCodePages();
 
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
 }
+
+if (app.Configuration.GetValue<bool>("Seed:Enabled"))
+    await DataSeeder.SeedAsync(app.Services, app.Configuration, app.Logger);
 
 app.UseAuthentication();
 app.UseAuthorization();
