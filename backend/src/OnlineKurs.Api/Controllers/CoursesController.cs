@@ -64,12 +64,14 @@ public class CoursesController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<CourseDetailDto>> GetById(int id)
     {
+        var userId = _current.UserId;
         var dto = await (await _access.VisibleCoursesAsync())
             .Where(c => c.Id == id)
             .Select(c => new CourseDetailDto(
                 c.Id, c.Title, c.Description, c.Category, c.Level, c.Price, c.IsPublished,
                 c.InstructorId, c.Instructor.User.FullName, c.Enrollments.Count,
                 c.CreatedAt, c.UpdatedAt,
+                c.Enrollments.Any(e => e.UserId == userId),
                 c.Lessons.OrderBy(l => l.OrderNo)
                     .Select(l => new LessonSummaryDto(l.Id, l.Title, l.DurationMinutes, l.OrderNo))
                     .ToList()))

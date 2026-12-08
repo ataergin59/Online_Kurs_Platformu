@@ -29,6 +29,7 @@ public record CourseDetailDto(
     int EnrollmentCount,
     DateTime CreatedAt,
     DateTime? UpdatedAt,
+    bool IsEnrolled,
     IReadOnlyList<LessonSummaryDto> Lessons);
 
 /// <summary>Kurs oluşturma / güncelleme isteği.</summary>
