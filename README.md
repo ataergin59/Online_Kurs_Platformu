@@ -36,6 +36,8 @@ Eğitmenlerin kurs ve kurs bölümleri (dersler) oluşturabildiği, öğrenciler
    ```
 4. API'yi çalıştırın: `dotnet run --project src/OnlineKurs.Api` → Swagger: http://localhost:5096/swagger
 
+Testleri çalıştırmak için: `cd backend && dotnet test`
+
 Veritabanı şeması: `database/schema.sql` (EF Core migration'larından üretilmiştir).
 
 ## Örnek Kullanıcılar
