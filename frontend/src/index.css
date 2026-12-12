@@ -115,3 +115,21 @@ h2 { font-size: 1.4rem; }
   .main-nav ul { flex-direction: column; }
   .nav-user { flex-wrap: wrap; }
 }
+
+/* ---------- Giriş / kayıt ---------- */
+.muted { color: var(--ink-soft); }
+.auth-page { display: grid; place-items: center; padding-block: 1rem; }
+.auth-card { width: min(460px, 100%); }
+.auth-card h1 { font-size: 2rem; }
+.auth-switch { text-align: center; margin: 1.25rem 0 0; color: var(--ink-soft); }
+.role-picker { border: 0; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+.role-picker legend { font-weight: 600; font-size: 0.92rem; margin-bottom: 0.35rem; }
+.role-picker label {
+  display: grid; gap: 0.2rem; padding: 0.8rem; border: 1px solid var(--line); border-radius: 12px;
+  cursor: pointer; background: #fff;
+}
+.role-picker label.selected { border-color: var(--accent); background: var(--accent-soft); }
+.role-picker input { position: absolute; opacity: 0; pointer-events: none; }
+.role-picker label:has(input:focus-visible) { outline: 3px solid var(--warm); outline-offset: 2px; }
+.role-picker span { font-size: 0.85rem; color: var(--ink-soft); }
+@media (max-width: 480px) { .role-picker { grid-template-columns: 1fr; } }
