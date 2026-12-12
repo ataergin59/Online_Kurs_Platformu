@@ -64,7 +64,9 @@ export async function api(path, { method = 'GET', body, query } = {}) {
     if (data?.errors) {
       Object.entries(data.errors).forEach(([k, msgs]) => { fieldErrors[camel(k)] = msgs })
     }
-    const title = data?.title && !data.title.startsWith('One or more') ? data.title : null
+    // ASP.NET'in standart İngilizce başlıkları ("Not Found" vb.) yerine Türkçe mesaj gösterilir.
+    const generic = !data?.title || data.title.startsWith('One or more') || /^[A-Za-z ]+$/.test(data.title)
+    const title = generic ? null : data.title
     throw new ApiError(res.status, title ?? DEFAULT_MESSAGES[res.status] ?? 'Bir hata oluştu.', fieldErrors)
   }
   return data
