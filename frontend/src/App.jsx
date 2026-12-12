@@ -1,5 +1,6 @@
 import { Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout'
+import CoursesPage from './pages/CoursesPage'
 import LoginPage from './pages/LoginPage'
 import NotFoundPage from './pages/NotFoundPage'
 import RegisterPage from './pages/RegisterPage'
@@ -8,7 +9,7 @@ export default function App() {
   return (
     <Routes>
       <Route element={<Layout />}>
-        <Route index element={<p className="status">Kurs listesi yakında.</p>} />
+        <Route index element={<CoursesPage />} />
         <Route path="giris" element={<LoginPage />} />
         <Route path="kayit" element={<RegisterPage />} />
         <Route path="*" element={<NotFoundPage />} />
