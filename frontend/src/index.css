@@ -1,0 +1,117 @@
+/* ---------- Tasarım değişkenleri ---------- */
+:root {
+  --bg: #f6f2ea;
+  --surface: #fffdf8;
+  --ink: #1f2430;
+  --ink-soft: #5b6170;
+  --line: #e3dccd;
+  --accent: #0f5c57;
+  --accent-ink: #ffffff;
+  --accent-soft: #dcebe8;
+  --warm: #c8641f;
+  --warm-soft: #f8e6d6;
+  --danger: #b42318;
+  --danger-soft: #fdecea;
+  --success: #1d7a46;
+  --radius: 14px;
+  --shadow: 0 1px 2px rgba(31, 36, 48, 0.06), 0 8px 24px rgba(31, 36, 48, 0.06);
+  --serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+  --sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+
+  color-scheme: light;
+  font-family: var(--sans);
+  line-height: 1.55;
+  color: var(--ink);
+  background: var(--bg);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; }
+#root { flex: 1; display: flex; flex-direction: column; }
+img { max-width: 100%; }
+a { color: var(--accent); }
+h1, h2, h3 { font-family: var(--serif); line-height: 1.2; margin: 0 0 0.5rem; }
+h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); }
+h2 { font-size: 1.4rem; }
+
+.container { width: min(1120px, 100% - 2rem); margin-inline: auto; }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+.skip-link { position: absolute; left: -999px; top: 0.5rem; background: var(--ink); color: #fff; padding: 0.5rem 1rem; z-index: 10; }
+.skip-link:focus { left: 0.5rem; }
+:focus-visible { outline: 3px solid var(--warm); outline-offset: 2px; }
+
+/* ---------- Üst bilgi ---------- */
+.site-header { background: var(--surface); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5; }
+.header-inner { display: flex; align-items: center; gap: 1.5rem; min-height: 64px; }
+.brand { display: flex; align-items: center; gap: 0.6rem; font-family: var(--serif); font-size: 1.25rem; font-weight: 700; color: var(--ink); text-decoration: none; }
+.brand-mark {
+  display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px;
+  background: var(--accent); color: var(--accent-ink); font-size: 0.95rem; letter-spacing: 0.02em;
+}
+.main-nav { flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.main-nav ul { list-style: none; display: flex; gap: 0.25rem; margin: 0; padding: 0; }
+.main-nav ul a { display: block; padding: 0.5rem 0.8rem; border-radius: 8px; color: var(--ink-soft); text-decoration: none; font-weight: 500; }
+.main-nav ul a:hover { background: var(--bg); color: var(--ink); }
+.main-nav ul a.active { color: var(--accent); background: var(--accent-soft); }
+.nav-user { display: flex; align-items: center; gap: 0.5rem; }
+.user-chip { font-weight: 600; font-size: 0.92rem; }
+.user-chip small { display: inline-block; margin-left: 0.35rem; padding: 0.05rem 0.45rem; border-radius: 99px; background: var(--warm-soft); color: var(--warm); font-weight: 600; }
+.menu-toggle { display: none; margin-left: auto; background: none; border: 1px solid var(--line); border-radius: 8px; font-size: 1.3rem; padding: 0.2rem 0.6rem; cursor: pointer; color: var(--ink); }
+
+/* ---------- Ana içerik / alt bilgi ---------- */
+.site-main { flex: 1; padding-block: 2rem 3rem; }
+.site-footer { border-top: 1px solid var(--line); color: var(--ink-soft); font-size: 0.9rem; }
+.site-footer p { margin: 1.2rem 0; }
+
+/* ---------- Butonlar ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+  padding: 0.6rem 1.1rem; border-radius: 10px; border: 1px solid transparent;
+  font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; transition: background 0.15s, border-color 0.15s;
+}
+.btn:disabled { opacity: 0.6; cursor: not-allowed; }
+.btn-primary { background: var(--accent); color: var(--accent-ink); }
+.btn-primary:hover:not(:disabled) { background: #0b4a46; }
+.btn-ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+.btn-ghost:hover:not(:disabled) { background: var(--bg); }
+.btn-danger { background: var(--danger); color: #fff; }
+.btn-block { width: 100%; }
+
+/* ---------- Durum / uyarılar ---------- */
+.status { color: var(--ink-soft); padding: 2rem 0; text-align: center; }
+.alert { padding: 0.8rem 1rem; border-radius: 10px; margin-bottom: 1rem; }
+.alert-error { background: var(--danger-soft); color: var(--danger); }
+.alert-success { background: var(--accent-soft); color: var(--accent); }
+.empty-state { text-align: center; padding: 3rem 1rem; }
+.empty-state p { color: var(--ink-soft); }
+
+/* ---------- Kartlar / formlar ---------- */
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 1.5rem; }
+.form-grid { display: grid; gap: 1rem; }
+.field { display: grid; gap: 0.35rem; }
+.field label { font-weight: 600; font-size: 0.92rem; }
+.field input, .field select, .field textarea {
+  font: inherit; padding: 0.6rem 0.75rem; border-radius: 10px; border: 1px solid var(--line);
+  background: #fff; color: var(--ink); width: 100%;
+}
+.field textarea { min-height: 120px; resize: vertical; }
+.field input:focus, .field select:focus, .field textarea:focus { border-color: var(--accent); outline: 2px solid var(--accent-soft); }
+.field[aria-invalid='true'] input, .field[aria-invalid='true'] select, .field[aria-invalid='true'] textarea { border-color: var(--danger); }
+.field-error { color: var(--danger); font-size: 0.85rem; margin: 0; }
+.field-hint { color: var(--ink-soft); font-size: 0.85rem; margin: 0; }
+
+/* ---------- Duyarlı tasarım ---------- */
+@media (max-width: 760px) {
+  .menu-toggle { display: block; }
+  .main-nav {
+    display: none; position: absolute; top: 64px; left: 0; right: 0;
+    background: var(--surface); border-bottom: 1px solid var(--line);
+    flex-direction: column; align-items: stretch; padding: 1rem;
+  }
+  .main-nav.open { display: flex; }
+  .main-nav ul { flex-direction: column; }
+  .nav-user { flex-wrap: wrap; }
+}

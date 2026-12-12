@@ -79,6 +79,13 @@ builder.Services.AddSwaggerGen(c =>
 
 builder.Services.AddProblemDetails();
 
+// React uygulamasının farklı bir adresten API'ye erişebilmesi için CORS.
+var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? Array.Empty<string>();
+builder.Services.AddCors(o => o.AddDefaultPolicy(p => p
+    .WithOrigins(allowedOrigins)
+    .AllowAnyHeader()
+    .AllowAnyMethod()));
+
 var app = builder.Build();
 
 // Beklenmeyen hatalarda yığın izi yerine standart ProblemDetails (500) döner.
@@ -94,6 +101,7 @@ if (app.Environment.IsDevelopment())
 if (app.Configuration.GetValue<bool>("Seed:Enabled"))
     await DataSeeder.SeedAsync(app.Services, app.Configuration, app.Logger);
 
+app.UseCors();
 app.UseAuthentication();
 app.UseAuthorization();
 
