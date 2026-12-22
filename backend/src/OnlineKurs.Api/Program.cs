@@ -85,10 +85,11 @@ builder.Services.AddSwaggerGen(c =>
         Description = "Giriş yaptıktan sonra dönen JWT değerini yapıştırın (\"Bearer\" yazmadan)."
     });
     c.OperationFilter<AuthorizeOperationFilter>();
+    c.DocumentFilter<TagOrderDocumentFilter>();
 
-    // Controller ve DTO'lardaki XML açıklamaları (summary, remarks, example) dokümana eklenir.
+    // Uç nokta ve DTO XML açıklamaları (summary, remarks, example) dokümana eklenir; etiket açıklamaları TagOrderDocumentFilter içindedir.
     var xmlPath = Path.Combine(AppContext.BaseDirectory, $"{typeof(Program).Assembly.GetName().Name}.xml");
-    if (File.Exists(xmlPath)) c.IncludeXmlComments(xmlPath, includeControllerXmlComments: true);
+    if (File.Exists(xmlPath)) c.IncludeXmlComments(xmlPath);
 });
 
 builder.Services.AddProblemDetails();
