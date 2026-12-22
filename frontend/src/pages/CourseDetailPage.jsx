@@ -46,6 +46,16 @@ export default function CourseDetailPage() {
     }
   }
 
+  const removeCourse = async () => {
+    if (!window.confirm(`"${course.title}" kursu ve tüm bölümleri silinsin mi? Bu işlem geri alınamaz.`)) return
+    try {
+      await api(`/courses/${course.id}`, { method: 'DELETE' })
+      navigate('/kurslarim', { replace: true })
+    } catch (err) {
+      setError(err.message)
+    }
+  }
+
   const toggleLesson = async (lessonId) => {
     if (openLesson?.id === lessonId) {
       setOpenLesson(null)
@@ -167,6 +177,13 @@ export default function CourseDetailPage() {
             </button>
           ) : (
             <p className="muted">Kurslara yalnızca öğrenci hesapları kayıt olabilir.</p>
+          )}
+
+          {(isOwner || isAdmin) && (
+            <div className="owner-actions">
+              <Link to={`/kurs/${course.id}/duzenle`} className="btn btn-ghost btn-block">Kursu düzenle</Link>
+              <button type="button" className="btn btn-ghost btn-block danger-text" onClick={removeCourse}>Kursu sil</button>
+            </div>
           )}
         </aside>
       </div>

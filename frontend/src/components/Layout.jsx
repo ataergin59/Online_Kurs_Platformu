@@ -42,7 +42,12 @@ export default function Layout() {
             <ul>
               <li><NavLink to="/" end onClick={close}>Kurslar</NavLink></li>
               {isStudent && <li><NavLink to="/kayitlarim" onClick={close}>Kayıtlarım</NavLink></li>}
-              {(isInstructor || isAdmin) && <li><NavLink to="/kurs/yeni" onClick={close}>Kurs Ekle</NavLink></li>}
+              {(isInstructor || isAdmin) && (
+                <>
+                  <li><NavLink to="/kurslarim" onClick={close}>{isAdmin ? 'Kurs Yönetimi' : 'Kurslarım'}</NavLink></li>
+                  <li><NavLink to="/kurs/yeni" onClick={close}>Kurs Ekle</NavLink></li>
+                </>
+              )}
             </ul>
             <div className="nav-user">
               {user ? (
