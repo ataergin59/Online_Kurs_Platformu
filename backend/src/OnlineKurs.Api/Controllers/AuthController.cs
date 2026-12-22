@@ -10,6 +10,8 @@ using OnlineKurs.Api.Services;
 namespace OnlineKurs.Api.Controllers;
 
 [ApiController]
+[Tags("1. Kimlik Doğrulama")]
+[Produces("application/json")]
 [Route("api/auth")]
 public class AuthController : ControllerBase
 {

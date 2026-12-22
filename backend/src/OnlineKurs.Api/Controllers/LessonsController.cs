@@ -10,6 +10,8 @@ namespace OnlineKurs.Api.Controllers;
 
 /// <summary>Bir kursa ait bölümler (dersler).</summary>
 [ApiController]
+[Tags("3. Bölümler (Dersler)")]
+[Produces("application/json")]
 [Route("api/courses/{courseId:int}/lessons")]
 public class LessonsController : ControllerBase
 {

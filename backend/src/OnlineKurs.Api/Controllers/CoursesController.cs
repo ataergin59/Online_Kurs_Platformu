@@ -9,6 +9,8 @@ using OnlineKurs.Api.Services;
 namespace OnlineKurs.Api.Controllers;
 
 [ApiController]
+[Tags("2. Kurslar")]
+[Produces("application/json")]
 [Route("api/courses")]
 public class CoursesController : ControllerBase
 {

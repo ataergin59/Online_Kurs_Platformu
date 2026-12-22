@@ -7,6 +7,7 @@ using Microsoft.OpenApi.Models;
 using OnlineKurs.Api.Data;
 using OnlineKurs.Api.Options;
 using OnlineKurs.Api.Services;
+using OnlineKurs.Api.Swagger;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -55,7 +56,25 @@ builder.Services.AddControllers()
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c =>
 {
-    c.SwaggerDoc("v1", new OpenApiInfo { Title = "Online Kurs Platformu API", Version = "v1" });
+    c.SwaggerDoc("v1", new OpenApiInfo
+    {
+        Title = "Online Kurs Platformu API",
+        Version = "v1",
+        Description = """
+            Eğitmenlerin kurs ve bölüm yayınladığı, öğrencilerin kurslara kayıt olduğu e-öğrenme platformunun REST API'si.
+
+            **Nasıl denenir?**
+            1. `POST /api/auth/login` ile giriş yapın (örnek: `ayse@onlinekurs.com` / seed şifresi).
+            2. Dönen `token` değerini sağ üstteki **Authorize** düğmesine yapıştırın.
+            3. Kilit simgeli uç noktaları artık çağırabilirsiniz.
+
+            **Roller:** `Admin` (her şeyi yönetir), `Instructor` (kendi kurslarını yönetir), `Student` (kurslara kayıt olur).
+
+            **Durum kodları:** 200 OK · 201 Created · 204 No Content · 400 doğrulama hatası · 401 giriş gerekli ·
+            403 yetki yok · 404 bulunamadı · 409 çakışma. Hatalar RFC 9110 `ProblemDetails` biçiminde döner.
+            """
+    });
+
     c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
     {
         Name = "Authorization",
@@ -63,18 +82,13 @@ builder.Services.AddSwaggerGen(c =>
         Scheme = "bearer",
         BearerFormat = "JWT",
         In = ParameterLocation.Header,
-        Description = "Giriş yaptıktan sonra dönen JWT değerini yapıştırın."
+        Description = "Giriş yaptıktan sonra dönen JWT değerini yapıştırın (\"Bearer\" yazmadan)."
     });
-    c.AddSecurityRequirement(new OpenApiSecurityRequirement
-    {
-        {
-            new OpenApiSecurityScheme
-            {
-                Reference = new OpenApiReference { Type = ReferenceType.SecurityScheme, Id = "Bearer" }
-            },
-            Array.Empty<string>()
-        }
-    });
+    c.OperationFilter<AuthorizeOperationFilter>();
+
+    // Controller ve DTO'lardaki XML açıklamaları (summary, remarks, example) dokümana eklenir.
+    var xmlPath = Path.Combine(AppContext.BaseDirectory, $"{typeof(Program).Assembly.GetName().Name}.xml");
+    if (File.Exists(xmlPath)) c.IncludeXmlComments(xmlPath, includeControllerXmlComments: true);
 });
 
 builder.Services.AddProblemDetails();
@@ -92,10 +106,20 @@ var app = builder.Build();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 
-if (app.Environment.IsDevelopment())
+// Canlı API dokümantasyonu: /swagger (Swagger:Enabled=false ile kapatılabilir).
+if (app.Configuration.GetValue("Swagger:Enabled", true))
 {
     app.UseSwagger();
-    app.UseSwaggerUI();
+    app.UseSwaggerUI(ui =>
+    {
+        ui.SwaggerEndpoint("/swagger/v1/swagger.json", "Online Kurs API v1");
+        ui.DocumentTitle = "Online Kurs Platformu API Dokümantasyonu";
+        ui.EnablePersistAuthorization();
+        ui.DisplayRequestDuration();
+        ui.EnableTryItOutByDefault();
+        ui.DefaultModelsExpandDepth(0);
+    });
+    app.MapGet("/", () => Results.Redirect("/swagger")).ExcludeFromDescription();
 }
 
 if (app.Configuration.GetValue<bool>("Seed:Enabled"))

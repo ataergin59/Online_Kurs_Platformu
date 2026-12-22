@@ -11,6 +11,8 @@ namespace OnlineKurs.Api.Controllers;
 
 /// <summary>Öğrencilerin kurslara kayıt işlemleri.</summary>
 [ApiController]
+[Tags("4. Kayıtlar")]
+[Produces("application/json")]
 [Route("api/enrollments")]
 [Authorize]
 public class EnrollmentsController : ControllerBase
