@@ -28,7 +28,7 @@ public class CourseQuery : IValidatableObject
         ErrorMessage = "Sıralama: newest, oldest, title, price_asc, price_desc veya popular olmalıdır.")]
     public string Sort { get; set; } = "newest";
 
-    [Range(1, int.MaxValue, ErrorMessage = "Sayfa numarası 1 veya daha büyük olmalıdır.")]
+    [Range(1, 1_000_000, ErrorMessage = "Sayfa numarası 1 ile 1000000 arasında olmalıdır.")]
     public int Page { get; set; } = 1;
 
     [Range(1, 50, ErrorMessage = "Sayfa boyutu 1-50 arasında olmalıdır.")]

@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using OnlineKurs.Api.Data;
+using OnlineKurs.Api.Filters;
 using OnlineKurs.Api.Options;
 using OnlineKurs.Api.Services;
 using OnlineKurs.Api.Swagger;
@@ -51,7 +52,7 @@ builder.Services.AddScoped<ICurrentUser, CurrentUser>();
 builder.Services.AddScoped<ICourseAccess, CourseAccessService>();
 
 // ---------- API + Swagger ----------
-builder.Services.AddControllers()
+builder.Services.AddControllers(o => o.Filters.Add<RejectNullCharacterFilter>())
     .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c =>
