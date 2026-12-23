@@ -21,4 +21,10 @@
     <PackageReference Include="Swashbuckle.AspNetCore" Version="6.6.2" />
   </ItemGroup>
 
+  <!-- Örnek kurs metinleri derlemeye gömülür; ayrı dosya olarak yayınlanmaz. -->
+  <ItemGroup>
+    <Content Remove="Data/Seed/*.json" />
+    <EmbeddedResource Include="Data/Seed/*.json" />
+  </ItemGroup>
+
 </Project>
