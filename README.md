@@ -207,14 +207,14 @@ cd backend
 dotnet test
 ```
 
-**35 otomatik test** (xUnit) bulunur:
+**37 otomatik test** (xUnit) bulunur:
 
 - **Birim testleri** (`tests/OnlineKurs.Tests/Unit`): BCrypt hash/doğrulama, JWT içeriği ve süresi, kayıt/kurs/bölüm girdi doğrulama kuralları, sayfalama hesabı.
 - **Entegrasyon testleri** (`tests/OnlineKurs.Tests/Integration`): API, `WebApplicationFactory` ile bellekte ayağa kaldırılır ve gerçek HTTP istekleriyle test edilir. Veritabanı olarak EF Core InMemory kullanılır, PostgreSQL gerekmez. Kapsanan konular:
   - 201 / 400 / 401 / 403 / 404 / 409 durum kodları
   - Eğitmenin başkasının kursunu düzenleyememesi
   - Ders içeriğine yalnızca kayıttan sonra erişilebilmesi
-  - Sayfalama ve filtreleme
+  - Sayfalama, filtreleme ve geçersiz girdilerin 400 ile reddedilmesi
   - Swagger dokümanının erişilebilirliği
 
 ## Ekran Görüntüleri
@@ -235,6 +235,7 @@ dotnet test
 │   │   ├── Data/             # AppDbContext, DataSeeder, Migrations/
 │   │   ├── Dtos/             # İstek/cevap modelleri ve doğrulama kuralları
 │   │   ├── Entities/         # User, Instructor, Course, Lesson, Enrollment
+│   │   ├── Filters/          # Geçersiz karakterli girdileri 400 ile reddeden filtre
 │   │   ├── Services/         # BCrypt, JWT, oturumdaki kullanıcı, kurs erişim kuralları
 │   │   ├── Swagger/          # OpenAPI filtreleri
 │   │   └── Program.cs

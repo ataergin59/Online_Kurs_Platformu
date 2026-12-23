@@ -99,4 +99,26 @@ public class CourseEndpointsTests : IClassFixture<ApiFactory>
         Assert.Equal(new[] { 30m, 40m }, page2.Items.Select(c => c.Price));
         Assert.Equal(HttpStatusCode.BadRequest, invalid.StatusCode);
     }
+
+    [Fact]
+    public async Task KursListesi_CokBuyukSayfaNumarasi_400Doner()
+    {
+        var client = _factory.CreateClient();
+
+        var response = await client.GetAsync($"/api/courses?page={int.MaxValue}&pageSize=50");
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task NulKarakteriIcerenMetin_400Doner()
+    {
+        var (instructor, _) = await _factory.CreateUserAsync("Instructor");
+
+        var query = await instructor.GetAsync("/api/courses?search=%00a");
+        var body = await instructor.PostAsJsonAsync("/api/courses", NewCourse("Gecersiz\0Baslik"));
+
+        Assert.Equal(HttpStatusCode.BadRequest, query.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, body.StatusCode);
+    }
 }
