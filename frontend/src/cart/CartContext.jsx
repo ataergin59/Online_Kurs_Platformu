@@ -9,14 +9,14 @@ export function CartProvider({ children }) {
   const [stored, setStored] = useState({ userId: null, cart: null, error: '' })
   const userId = isStudent ? user.id : null
 
-  const reload = useCallback(async () => {
-    if (!userId) return
-    try {
-      setStored({ userId, cart: await api('/cart'), error: '' })
-    } catch (err) {
-      setStored({ userId, cart: null, error: err.message })
-    }
-  }, [userId])
+  const reload = useCallback(
+    () => (userId
+      ? api('/cart')
+        .then((cart) => setStored({ userId, cart, error: '' }))
+        .catch((err) => setStored({ userId, cart: null, error: err.message }))
+      : Promise.resolve()),
+    [userId],
+  )
 
   useEffect(() => { reload() }, [reload])
 

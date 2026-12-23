@@ -4,6 +4,7 @@ import { api } from '../api/client'
 import { useAuth } from '../auth/useAuth'
 import FormField from '../components/FormField'
 import LessonManager from '../components/LessonManager'
+import QuizManager from '../components/QuizManager'
 import { LEVELS } from '../utils/format'
 
 const EMPTY = { title: '', description: '', category: '', level: 'Beginner', price: '0', isPublished: false, instructorId: '' }
@@ -152,7 +153,12 @@ export default function CourseFormPage() {
           </div>
         </form>
 
-        {isEdit && !message.startsWith('Bu kursu') && <LessonManager courseId={Number(id)} />}
+        {isEdit && !message.startsWith('Bu kursu') && (
+          <div className="form-column">
+            <LessonManager courseId={Number(id)} />
+            <QuizManager courseId={Number(id)} />
+          </div>
+        )}
         {!isEdit && (
           <aside className="card hint-card">
             <h2>Sonraki adım</h2>
