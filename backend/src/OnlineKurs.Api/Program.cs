@@ -50,6 +50,7 @@ builder.Services.AddScoped<ITokenService, JwtTokenService>();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUser, CurrentUser>();
 builder.Services.AddScoped<ICourseAccess, CourseAccessService>();
+builder.Services.AddScoped<IProgressService, ProgressService>();
 
 // ---------- API + Swagger ----------
 builder.Services.AddControllers(o => o.Filters.Add<RejectNullCharacterFilter>())
@@ -94,6 +95,7 @@ builder.Services.AddSwaggerGen(c =>
 });
 
 builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<UniqueViolationHandler>();
 
 // React uygulamasının farklı bir adresten API'ye erişebilmesi için CORS.
 var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? Array.Empty<string>();

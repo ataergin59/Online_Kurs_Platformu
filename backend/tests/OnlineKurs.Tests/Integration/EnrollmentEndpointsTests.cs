@@ -31,25 +31,34 @@ public class EnrollmentEndpointsTests : IClassFixture<ApiFactory>
     }
 
     [Fact]
-    public async Task Ilerleme_SadeceKaydinSahibiGuncelleyebilir_GecersizDeger400()
+    public async Task Ilerleme_BolumTamamlandikcaArtar_KaldigiYeriGosterir_SadeceSahibiGuncelleyebilir()
     {
         var (instructor, _) = await _factory.CreateUserAsync("Instructor");
         var (owner, _) = await _factory.CreateUserAsync("Student");
         var (otherStudent, _) = await _factory.CreateUserAsync("Student");
-        var (courseId, _) = await ApiFactory.CreateCourseWithLessonAsync(instructor);
+        var (courseId, firstLesson) = await ApiFactory.CreateCourseWithLessonAsync(instructor);
+        var second = await instructor.PostAsJsonAsync($"/api/courses/{courseId}/lessons", new { title = "İkinci", durationMinutes = 5, orderNo = 2 });
+        var secondLesson = (await second.Content.ReadFromJsonAsync<LessonDto>(TestJson.Options))!.Id;
 
         var enroll = await owner.PostAsJsonAsync("/api/enrollments", new { courseId });
         var enrollmentId = (await enroll.Content.ReadFromJsonAsync<MyEnrollmentDto>(TestJson.Options))!.Id;
         var url = $"/api/enrollments/{enrollmentId}/progress";
 
-        var ok = await owner.PatchAsJsonAsync(url, new { progressPercent = 60 });
-        var foreign = await otherStudent.PatchAsJsonAsync(url, new { progressPercent = 100 });
-        var invalid = await owner.PatchAsJsonAsync(url, new { progressPercent = 150 });
+        var half = await owner.PatchAsJsonAsync(url, new { lessonId = firstLesson });
+        var foreign = await otherStudent.PatchAsJsonAsync(url, new { lessonId = secondLesson });
+        var unknown = await owner.PatchAsJsonAsync(url, new { lessonId = 999999 });
+        var invalid = await owner.PatchAsJsonAsync(url, new { lessonId = 0 });
+        var full = await owner.PatchAsJsonAsync(url, new { lessonId = secondLesson });
+        var undone = await owner.PatchAsJsonAsync(url, new { lessonId = secondLesson, completed = false });
 
-        Assert.Equal(HttpStatusCode.OK, ok.StatusCode);
-        Assert.Equal(60, (await ok.Content.ReadFromJsonAsync<MyEnrollmentDto>(TestJson.Options))!.ProgressPercent);
+        var halfDto = (await half.Content.ReadFromJsonAsync<MyEnrollmentDto>(TestJson.Options))!;
+        Assert.Equal(50, halfDto.ProgressPercent);
+        Assert.Equal(secondLesson, halfDto.NextLessonId);
         Assert.Equal(HttpStatusCode.Forbidden, foreign.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, unknown.StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, invalid.StatusCode);
+        Assert.Equal(100, (await full.Content.ReadFromJsonAsync<MyEnrollmentDto>(TestJson.Options))!.ProgressPercent);
+        Assert.Equal(50, (await undone.Content.ReadFromJsonAsync<MyEnrollmentDto>(TestJson.Options))!.ProgressPercent);
     }
 
     [Fact]

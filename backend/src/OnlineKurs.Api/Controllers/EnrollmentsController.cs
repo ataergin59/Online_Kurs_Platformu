@@ -20,15 +20,18 @@ public class EnrollmentsController : ControllerBase
     private readonly AppDbContext _db;
     private readonly ICurrentUser _current;
     private readonly ICourseAccess _access;
+    private readonly IProgressService _progress;
 
-    public EnrollmentsController(AppDbContext db, ICurrentUser current, ICourseAccess access)
+    public EnrollmentsController(AppDbContext db, ICurrentUser current, ICourseAccess access, IProgressService progress)
     {
+        _progress = progress;
         _db = db;
         _current = current;
         _access = access;
     }
 
-    /// <summary>Öğrenciyi yayınlanmış bir kursa kaydeder.</summary>
+    /// <summary>Öğrenciyi yayınlanmış ücretsiz bir kursa kaydeder.</summary>
+    /// <remarks>Ücretli kurslara sepetten satın alınarak kayıt olunur; daha önce satın alınmış kursa yeniden kayıt ücretsizdir.</remarks>
     [HttpPost]
     [Authorize(Roles = Roles.Student)]
     [ProducesResponseType(typeof(MyEnrollmentDto), StatusCodes.Status201Created)]
@@ -39,12 +42,15 @@ public class EnrollmentsController : ControllerBase
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<ActionResult<MyEnrollmentDto>> Enroll(EnrollRequest request)
     {
-        var courseExists = await _db.Courses.AnyAsync(c => c.Id == request.CourseId && c.IsPublished);
-        if (!courseExists) return NotFound();
+        var price = await _db.Courses.Where(c => c.Id == request.CourseId && c.IsPublished)
+            .Select(c => (decimal?)c.Price).FirstOrDefaultAsync();
+        if (price is null) return NotFound();
 
         var userId = _current.UserId;
         if (await _db.Enrollments.AnyAsync(e => e.UserId == userId && e.CourseId == request.CourseId))
             return Problem(statusCode: StatusCodes.Status409Conflict, title: "Bu kursa zaten kayıtlısınız.");
+        if (price > 0 && !await _db.OrderItems.AnyAsync(i => i.CourseId == request.CourseId && i.Order.UserId == userId))
+            return Problem(statusCode: StatusCodes.Status400BadRequest, title: "Bu kurs ücretli. Sepete ekleyip satın alarak kayıt olabilirsiniz.");
 
         var enrollment = new Enrollment { UserId = userId, CourseId = request.CourseId };
         _db.Enrollments.Add(enrollment);
@@ -66,7 +72,8 @@ public class EnrollmentsController : ControllerBase
         return Ok(list);
     }
 
-    /// <summary>Kayıttaki ilerleme yüzdesini günceller (yalnızca kaydın sahibi öğrenci).</summary>
+    /// <summary>Bir bölümü tamamlandı olarak işaretler veya işareti kaldırır (yalnızca kaydın sahibi öğrenci).</summary>
+    /// <remarks>İlerleme yüzdesi tamamlanan bölümlerden yeniden hesaplanır.</remarks>
     [HttpPatch("{id:int}/progress")]
     [Authorize(Roles = Roles.Student)]
     [ProducesResponseType(typeof(MyEnrollmentDto), StatusCodes.Status200OK)]
@@ -80,8 +87,17 @@ public class EnrollmentsController : ControllerBase
         if (enrollment is null) return NotFound();
         if (enrollment.UserId != _current.UserId) return Forbid();
 
-        enrollment.ProgressPercent = request.ProgressPercent;
+        if (!await _db.Lessons.AnyAsync(l => l.Id == request.LessonId && l.CourseId == enrollment.CourseId)) return NotFound();
+
+        var completion = await _db.LessonCompletions
+            .FirstOrDefaultAsync(c => c.EnrollmentId == id && c.LessonId == request.LessonId);
+        if (request.Completed && completion is null)
+            _db.LessonCompletions.Add(new LessonCompletion { EnrollmentId = id, LessonId = request.LessonId });
+        else if (!request.Completed && completion is not null)
+            _db.LessonCompletions.Remove(completion);
         await _db.SaveChangesAsync();
+        await _progress.RecalculateEnrollmentAsync(id);
+
         return Ok(await MyEnrollments().Where(e => e.Id == id).Select(ToMyDto).FirstAsync());
     }
 
@@ -131,8 +147,14 @@ public class EnrollmentsController : ControllerBase
         return _db.Enrollments.AsNoTracking().Where(e => e.UserId == userId);
     }
 
-    private static readonly Expression<Func<Enrollment, MyEnrollmentDto>> ToMyDto = e => new MyEnrollmentDto(
+    private Expression<Func<Enrollment, MyEnrollmentDto>> ToMyDto => e => new MyEnrollmentDto(
         e.Id, e.CourseId, e.Course.Title, e.Course.Category,
-        e.Course.Instructor.User.FullName, e.Course.Lessons.Count,
-        e.ProgressPercent, e.EnrolledAt);
+        e.Course.Instructor.User.FullName, e.Course.Lessons.Count, e.Completions.Count,
+        e.ProgressPercent,
+        // Kaldığı yer: sıradaki tamamlanmamış ilk bölüm.
+        e.Course.Lessons.Where(l => !e.Completions.Any(c => c.LessonId == l.Id)).OrderBy(l => l.OrderNo).Select(l => (int?)l.Id).FirstOrDefault(),
+        e.Course.Lessons.Where(l => !e.Completions.Any(c => c.LessonId == l.Id)).OrderBy(l => l.OrderNo).Select(l => l.Title).FirstOrDefault(),
+        e.Course.QuizQuestions.Any(),
+        _db.Certificates.Where(c => c.CourseId == e.CourseId && c.UserId == e.UserId).Select(c => c.Code).FirstOrDefault(),
+        e.EnrolledAt);
 }

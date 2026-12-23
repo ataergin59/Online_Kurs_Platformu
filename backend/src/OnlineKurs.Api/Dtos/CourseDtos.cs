@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Linq.Expressions;
 using OnlineKurs.Api.Entities;
 
 namespace OnlineKurs.Api.Dtos;
@@ -14,7 +15,17 @@ public record CourseListItemDto(
     string InstructorName,
     int LessonCount,
     int EnrollmentCount,
-    DateTime CreatedAt);
+    DateTime CreatedAt,
+    double? AverageRating,
+    int ReviewCount)
+{
+    /// <summary>Kurs listesi, favoriler ve eğitmen sayfasında ortak kullanılan sorgu dönüşümü.</summary>
+    public static readonly Expression<Func<Course, CourseListItemDto>> FromCourse = c => new CourseListItemDto(
+        c.Id, c.Title, c.Category, c.Level, c.Price, c.IsPublished,
+        c.InstructorId, c.Instructor.User.FullName,
+        c.Lessons.Count, c.Enrollments.Count, c.CreatedAt,
+        c.Reviews.Average(r => (double?)r.Rating), c.Reviews.Count);
+}
 
 public record CourseDetailDto(
     int Id,
@@ -29,7 +40,16 @@ public record CourseDetailDto(
     int EnrollmentCount,
     DateTime CreatedAt,
     DateTime? UpdatedAt,
+    double? AverageRating,
+    int ReviewCount,
+    bool HasQuiz,
     bool IsEnrolled,
+    int? EnrollmentId,
+    int ProgressPercent,
+    bool IsPurchased,
+    bool IsInCart,
+    bool IsFavorite,
+    string? CertificateCode,
     IReadOnlyList<LessonSummaryDto> Lessons);
 
 /// <summary>Kurs oluşturma / güncelleme isteği.</summary>

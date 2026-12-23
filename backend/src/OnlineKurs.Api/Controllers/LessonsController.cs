@@ -17,11 +17,15 @@ public class LessonsController : ControllerBase
 {
     private readonly AppDbContext _db;
     private readonly ICourseAccess _access;
+    private readonly ICurrentUser _current;
+    private readonly IProgressService _progress;
 
-    public LessonsController(AppDbContext db, ICourseAccess access)
+    public LessonsController(AppDbContext db, ICourseAccess access, ICurrentUser current, IProgressService progress)
     {
         _db = db;
         _access = access;
+        _current = current;
+        _progress = progress;
     }
 
     /// <summary>Kursun bölümlerini sıra numarasına göre listeler (içerik hariç).</summary>
@@ -33,17 +37,18 @@ public class LessonsController : ControllerBase
         var course = await FindVisibleCourse(courseId);
         if (course is null) return NotFound();
 
+        var userId = _current.UserId;
         var lessons = await _db.Lessons.AsNoTracking()
             .Where(l => l.CourseId == courseId)
             .OrderBy(l => l.OrderNo)
-            .Select(l => new LessonSummaryDto(l.Id, l.Title, l.DurationMinutes, l.OrderNo))
+            .Select(l => new LessonSummaryDto(l.Id, l.Title, l.DurationMinutes, l.OrderNo, l.IsFreePreview,
+                _db.LessonCompletions.Any(x => x.LessonId == l.Id && x.Enrollment.UserId == userId)))
             .ToListAsync();
         return Ok(lessons);
     }
 
     /// <summary>Bölümün tam içeriğini döner.</summary>
-    /// <remarks>İçeriği yalnızca kursa kayıtlı öğrenciler, kursun eğitmeni ve Admin görebilir.</remarks>
-    [Authorize]
+    /// <remarks>İçeriği yalnızca kursa kayıtlı öğrenciler, kursun eğitmeni ve Admin görebilir. Ücretsiz önizleme dersleri herkese açıktır.</remarks>
     [HttpGet("{id:int}")]
     [ProducesResponseType(typeof(LessonDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
@@ -56,7 +61,8 @@ public class LessonsController : ControllerBase
 
         var lesson = await _db.Lessons.AsNoTracking().FirstOrDefaultAsync(l => l.Id == id && l.CourseId == courseId);
         if (lesson is null) return NotFound();
-        if (!await _access.CanAccessContentAsync(course)) return Forbid();
+        if (!lesson.IsFreePreview && !await _access.CanAccessContentAsync(course))
+            return _current.IsAuthenticated ? Forbid() : Unauthorized();
 
         return Ok(ToDto(lesson));
     }
@@ -81,6 +87,7 @@ public class LessonsController : ControllerBase
         Apply(lesson, request);
         _db.Lessons.Add(lesson);
         await _db.SaveChangesAsync();
+        await _progress.RecalculateCourseAsync(courseId);
 
         return CreatedAtAction(nameof(GetById), new { courseId, id = lesson.Id }, ToDto(lesson));
     }
@@ -123,6 +130,7 @@ public class LessonsController : ControllerBase
 
         _db.Lessons.Remove(lesson);
         await _db.SaveChangesAsync();
+        await _progress.RecalculateCourseAsync(courseId);
         return NoContent();
     }
 
@@ -147,8 +155,9 @@ public class LessonsController : ControllerBase
         lesson.VideoUrl = string.IsNullOrWhiteSpace(r.VideoUrl) ? null : r.VideoUrl.Trim();
         lesson.DurationMinutes = r.DurationMinutes;
         lesson.OrderNo = r.OrderNo;
+        lesson.IsFreePreview = r.IsFreePreview;
     }
 
     private static LessonDto ToDto(Lesson l) =>
-        new(l.Id, l.CourseId, l.Title, l.Content, l.VideoUrl, l.DurationMinutes, l.OrderNo);
+        new(l.Id, l.CourseId, l.Title, l.Content, l.VideoUrl, l.DurationMinutes, l.OrderNo, l.IsFreePreview);
 }

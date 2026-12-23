@@ -60,9 +60,7 @@ public class InstructorsController : ControllerBase
                 i.Id, i.User.FullName, i.Title, i.Bio, i.Expertise,
                 i.Courses.Where(c => c.IsPublished)
                     .OrderByDescending(c => c.CreatedAt)
-                    .Select(c => new CourseListItemDto(
-                        c.Id, c.Title, c.Category, c.Level, c.Price, c.IsPublished,
-                        c.InstructorId, i.User.FullName, c.Lessons.Count, c.Enrollments.Count, c.CreatedAt))
+                    .AsQueryable().Select(CourseListItemDto.FromCourse)
                     .ToList()))
             .FirstOrDefaultAsync();
 

@@ -23,9 +23,9 @@ public class CourseQuery : IValidatableObject
     [Range(0, 100000, ErrorMessage = "Maksimum fiyat 0-100000 arasında olmalıdır.")]
     public decimal? MaxPrice { get; set; }
 
-    /// <summary>newest | oldest | title | price_asc | price_desc | popular</summary>
-    [RegularExpression("^(newest|oldest|title|price_asc|price_desc|popular)$",
-        ErrorMessage = "Sıralama: newest, oldest, title, price_asc, price_desc veya popular olmalıdır.")]
+    /// <summary>newest | oldest | title | price_asc | price_desc | popular | rating</summary>
+    [RegularExpression("^(newest|oldest|title|price_asc|price_desc|popular|rating)$",
+        ErrorMessage = "Sıralama: newest, oldest, title, price_asc, price_desc, popular veya rating olmalıdır.")]
     public string Sort { get; set; } = "newest";
 
     [Range(1, 1_000_000, ErrorMessage = "Sayfa numarası 1 ile 1000000 arasında olmalıdır.")]

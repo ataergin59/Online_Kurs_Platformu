@@ -38,10 +38,7 @@ public class CoursesController : ControllerBase
         var items = await ApplySort(courses, query.Sort)
             .Skip((query.Page - 1) * query.PageSize)
             .Take(query.PageSize)
-            .Select(c => new CourseListItemDto(
-                c.Id, c.Title, c.Category, c.Level, c.Price, c.IsPublished,
-                c.InstructorId, c.Instructor.User.FullName,
-                c.Lessons.Count, c.Enrollments.Count, c.CreatedAt))
+            .Select(CourseListItemDto.FromCourse)
             .ToListAsync();
 
         return Ok(new PagedResult<CourseListItemDto>(items, query.Page, query.PageSize, total));
@@ -73,9 +70,17 @@ public class CoursesController : ControllerBase
                 c.Id, c.Title, c.Description, c.Category, c.Level, c.Price, c.IsPublished,
                 c.InstructorId, c.Instructor.User.FullName, c.Enrollments.Count,
                 c.CreatedAt, c.UpdatedAt,
+                c.Reviews.Average(r => (double?)r.Rating), c.Reviews.Count, c.QuizQuestions.Any(),
                 c.Enrollments.Any(e => e.UserId == userId),
+                c.Enrollments.Where(e => e.UserId == userId).Select(e => (int?)e.Id).FirstOrDefault(),
+                c.Enrollments.Where(e => e.UserId == userId).Select(e => e.ProgressPercent).FirstOrDefault(),
+                _db.OrderItems.Any(i => i.CourseId == c.Id && i.Order.UserId == userId),
+                _db.CartItems.Any(i => i.CourseId == c.Id && i.UserId == userId),
+                _db.Favorites.Any(f => f.CourseId == c.Id && f.UserId == userId),
+                _db.Certificates.Where(x => x.CourseId == c.Id && x.UserId == userId).Select(x => x.Code).FirstOrDefault(),
                 c.Lessons.OrderBy(l => l.OrderNo)
-                    .Select(l => new LessonSummaryDto(l.Id, l.Title, l.DurationMinutes, l.OrderNo))
+                    .Select(l => new LessonSummaryDto(l.Id, l.Title, l.DurationMinutes, l.OrderNo, l.IsFreePreview,
+                        _db.LessonCompletions.Any(x => x.LessonId == l.Id && x.Enrollment.UserId == userId)))
                     .ToList()))
             .FirstOrDefaultAsync();
 
@@ -192,6 +197,7 @@ public class CoursesController : ControllerBase
         "title" => q.OrderBy(c => c.Title).ThenBy(c => c.Id),
         "price_asc" => q.OrderBy(c => c.Price).ThenBy(c => c.Id),
         "price_desc" => q.OrderByDescending(c => c.Price).ThenBy(c => c.Id),
+        "rating" => q.OrderByDescending(c => c.Reviews.Average(r => (double?)r.Rating) ?? 0).ThenByDescending(c => c.Reviews.Count).ThenBy(c => c.Id),
         "popular" => q.OrderByDescending(c => c.Enrollments.Count).ThenBy(c => c.Id),
         _ => q.OrderByDescending(c => c.CreatedAt).ThenByDescending(c => c.Id)
     };
