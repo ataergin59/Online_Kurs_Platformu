@@ -1,5 +1,7 @@
 // API ile konuşan küçük fetch sarmalayıcısı. JWT varsa Authorization başlığına eklenir.
 const TOKEN_KEY = 'ok_token'
+// Yayında API ayrı bir sunucudadır; geliştirmede boş kalır ve Vite vekil sunucusu kullanılır.
+const API_BASE = import.meta.env.VITE_API_URL ?? ''
 
 export const tokenStore = {
   get: () => localStorage.getItem(TOKEN_KEY),
@@ -32,7 +34,7 @@ let onUnauthorized = () => {}
 export const setUnauthorizedHandler = (fn) => { onUnauthorized = fn }
 
 export async function api(path, { method = 'GET', body, query } = {}) {
-  let url = `/api${path}`
+  let url = `${API_BASE}/api${path}`
   if (query) {
     const params = new URLSearchParams()
     Object.entries(query).forEach(([k, v]) => {

@@ -18,7 +18,7 @@ if (string.IsNullOrWhiteSpace(connectionString))
     throw new InvalidOperationException(
         "ConnectionStrings:DefaultConnection tanımlı değil. appsettings.Development.json veya ortam değişkeni ile verin.");
 
-builder.Services.AddDbContext<AppDbContext>(opt => opt.UseNpgsql(connectionString));
+builder.Services.AddDbContext<AppDbContext>(opt => opt.UseNpgsql(PostgresConnectionString.Normalize(connectionString)));
 
 // ---------- Kimlik doğrulama (JWT) ----------
 var jwtSection = builder.Configuration.GetSection(JwtOptions.SectionName);

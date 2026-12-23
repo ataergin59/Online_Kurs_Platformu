@@ -1,0 +1,32 @@
+# Render Blueprint: API (Docker) + PostgreSQL. Render > New > Blueprint ile bu depo seçilerek kurulur.
+services:
+  - type: web
+    name: online-kurs-platformu-api
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /api/courses/categories
+    envVars:
+      - key: PORT
+        value: "8080"
+      - key: ConnectionStrings__DefaultConnection
+        fromDatabase:
+          name: online-kurs-db
+          property: connectionString
+      - key: Jwt__Key
+        generateValue: true
+      - key: Cors__AllowedOrigins__0
+        value: https://ataergin59.github.io
+      - key: Seed__Enabled
+        value: "true"
+      # Örnek hesapların (yönetici dahil) şifresi; kurulumda sorulur, depoya yazılmaz.
+      - key: Seed__DefaultPassword
+        sync: false
+
+databases:
+  - name: online-kurs-db
+    plan: free
+    region: frankfurt
+    databaseName: online_kurs
