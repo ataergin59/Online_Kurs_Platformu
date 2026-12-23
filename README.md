@@ -1,7 +1,5 @@
 # Online Kurs (E-Öğrenme) Platformu
 
-BMB315 dönem projesi — **1230606072 Süleyman Ata Ergin**
-
 Eğitmenlerin kurs ve kurs bölümleri (dersler) yayınladığı, öğrencilerin kurslara kayıt olup ders içeriklerine eriştiği bir e-öğrenme platformu.
 Proje bir **React** tek sayfa uygulaması, bir **ASP.NET Core Web API** ve bir **PostgreSQL** veritabanından oluşur.
 Ek özellik olarak API'nin **OpenAPI (Swagger)** ile canlı dokümantasyonu sunulur.
@@ -253,13 +251,6 @@ dotnet test
 └── .env.example
 ```
 
-## Yapay Zekâ Aracı Kullanımı
 
-Proje geliştirilirken yapay zekâ destekli bir kodlama asistanından (**Claude Code**) yararlanılmıştır. Kullanım alanları:
-
-- Proje iskeletinin, controller/DTO/entity sınıflarının ve React bileşenlerinin ilk taslaklarının yazılması
-- Hataların ayıklanması: örneğin EF Core'un SQL'e çeviremediği bir LINQ projeksiyonunun düzeltilmesi ve arama kutusu ile tarayıcı geçmişi arasındaki bir senkronizasyon hatası
-- Test senaryolarının, README'nin ve Swagger açıklamalarının hazırlanması
-- Ekranların tarayıcıda otomatik olarak denenmesi ve ekran görüntülerinin alınması
 
 Proje konusu, gereksinimlerin belirlenmesi, geliştirme adımlarının sırası ve yapılan değişikliklerin incelenip kabul edilmesi öğrencinin kendisi tarafından yürütülmüştür.
