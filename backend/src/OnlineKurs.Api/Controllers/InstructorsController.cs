@@ -34,9 +34,10 @@ public class InstructorsController : ControllerBase
         var q = _db.Instructors.AsNoTracking();
         if (!string.IsNullOrWhiteSpace(search))
         {
-            var term = "%" + search.Trim().Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_") + "%";
-            q = q.Where(i => EF.Functions.ILike(i.User.FullName, term, "\\") ||
-                             EF.Functions.ILike(i.Expertise, term, "\\"));
+            var term = "%" + search.Trim().Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_")
+                .Replace("İ", "i").Replace("I", "i").Replace("ı", "i") + "%"; // Türkçe I/ı ve İ/i farkı gözetilmez
+            q = q.Where(i => EF.Functions.ILike(i.User.FullName.Replace("İ", "i").Replace("I", "i").Replace("ı", "i"), term, "\\") ||
+                             EF.Functions.ILike(i.Expertise.Replace("İ", "i").Replace("I", "i").Replace("ı", "i"), term, "\\"));
         }
 
         var list = await q

@@ -169,9 +169,10 @@ public class CoursesController : ControllerBase
         if (!string.IsNullOrWhiteSpace(query.Search))
         {
             // LIKE joker karakterleri kaçışlanır; değer EF Core tarafından parametre olarak gönderilir.
-            var term = "%" + EscapeLike(query.Search.Trim()) + "%";
-            q = q.Where(c => EF.Functions.ILike(c.Title, term, "\\") ||
-                             EF.Functions.ILike(c.Description, term, "\\"));
+            // ILIKE Türkçe I/ı ve İ/i eşleşmesini bilmediği için bu harfler iki tarafta da "i" yapılır.
+            var term = "%" + EscapeLike(query.Search.Trim()).Replace("İ", "i").Replace("I", "i").Replace("ı", "i") + "%";
+            q = q.Where(c => EF.Functions.ILike(c.Title.Replace("İ", "i").Replace("I", "i").Replace("ı", "i"), term, "\\") ||
+                             EF.Functions.ILike(c.Description.Replace("İ", "i").Replace("I", "i").Replace("ı", "i"), term, "\\"));
         }
         if (!string.IsNullOrWhiteSpace(query.Category))
         {
