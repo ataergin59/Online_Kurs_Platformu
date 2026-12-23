@@ -57,7 +57,8 @@ export default function LoginPage() {
           </button>
         </form>
 
-        <p className="auth-switch">Hesabınız yok mu? <Link to="/kayit">Kayıt olun</Link></p>
+        <p className="auth-switch">Hesabınız yok mu? <Link to="/kayit" state={location.state}>Kayıt olun</Link></p>
+        <p className="auth-hint">Siteyi denemek için öğrenci veya eğitmen hesabı açmanız yeterli; e-posta onayı istenmez.</p>
       </div>
     </section>
   )

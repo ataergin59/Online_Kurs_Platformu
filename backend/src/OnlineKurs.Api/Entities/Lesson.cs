@@ -10,6 +10,8 @@ public class Lesson
     public string? VideoUrl { get; set; }
     public int DurationMinutes { get; set; }
     public int OrderNo { get; set; }
+    /// <summary>true ise ders kayıt olmadan da izlenebilir.</summary>
+    public bool IsFreePreview { get; set; }
 
     public Course Course { get; set; } = null!;
 }

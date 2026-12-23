@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, Navigate, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
 import FormField from '../components/FormField'
 
@@ -8,12 +8,14 @@ const EMPTY = { fullName: '', email: '', password: '', passwordAgain: '', role: 
 export default function RegisterPage() {
   const { register, user } = useAuth()
   const navigate = useNavigate()
+  const location = useLocation()
   const [form, setForm] = useState(EMPTY)
   const [errors, setErrors] = useState({})
   const [message, setMessage] = useState('')
   const [submitting, setSubmitting] = useState(false)
 
-  if (user) return <Navigate to="/" replace />
+  const from = location.state?.from?.pathname ?? '/'
+  if (user) return <Navigate to={from} replace />
 
   const update = (e) => setForm((f) => ({ ...f, [e.target.name]: e.target.value }))
 
@@ -38,7 +40,7 @@ export default function RegisterPage() {
     try {
       const { passwordAgain: _ignored, ...payload } = form
       await register({ ...payload, fullName: payload.fullName.trim(), email: payload.email.trim() })
-      navigate('/', { replace: true })
+      navigate(from, { replace: true })
     } catch (err) {
       setErrors(err.fieldErrors ?? {})
       setMessage(err.message)
@@ -86,7 +88,7 @@ export default function RegisterPage() {
           </button>
         </form>
 
-        <p className="auth-switch">Zaten hesabınız var mı? <Link to="/giris">Giriş yapın</Link></p>
+        <p className="auth-switch">Zaten hesabınız var mı? <Link to="/giris" state={location.state}>Giriş yapın</Link></p>
       </div>
     </section>
   )

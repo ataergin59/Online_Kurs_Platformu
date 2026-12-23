@@ -1,7 +1,7 @@
 // API ile konuşan küçük fetch sarmalayıcısı. JWT varsa Authorization başlığına eklenir.
 const TOKEN_KEY = 'ok_token'
 // Yayında API ayrı bir sunucudadır; geliştirmede boş kalır ve Vite vekil sunucusu kullanılır.
-const API_BASE = import.meta.env.VITE_API_URL ?? ''
+export const API_BASE = import.meta.env.VITE_API_URL ?? ''
 
 export const tokenStore = {
   get: () => localStorage.getItem(TOKEN_KEY),
@@ -33,6 +33,30 @@ const camel = (key) => key.replace(/^\$\./, '').replace(/^./, (c) => c.toLowerCa
 let onUnauthorized = () => {}
 export const setUnauthorizedHandler = (fn) => { onUnauthorized = fn }
 
+// Ücretsiz sunucu bir süre kullanılmayınca uykuya geçer; ilk istek uzun sürerse kullanıcı bilgilendirilir.
+const SLOW_AFTER_MS = 4000
+let slowCount = 0
+let onSlowChange = () => {}
+export const setSlowHandler = (fn) => { onSlowChange = fn }
+
+async function fetchWithSlowNotice(url, options) {
+  let slow = false
+  const timer = setTimeout(() => {
+    slow = true
+    slowCount += 1
+    onSlowChange(true)
+  }, SLOW_AFTER_MS)
+  try {
+    return await fetch(url, options)
+  } finally {
+    clearTimeout(timer)
+    if (slow) {
+      slowCount -= 1
+      onSlowChange(slowCount > 0)
+    }
+  }
+}
+
 export async function api(path, { method = 'GET', body, query } = {}) {
   let url = `${API_BASE}/api${path}`
   if (query) {
@@ -51,7 +75,7 @@ export async function api(path, { method = 'GET', body, query } = {}) {
 
   let res
   try {
-    res = await fetch(url, { method, headers, body: body !== undefined ? JSON.stringify(body) : undefined })
+    res = await fetchWithSlowNotice(url, { method, headers, body: body !== undefined ? JSON.stringify(body) : undefined })
   } catch {
     throw new ApiError(0, 'Sunucuya ulaşılamadı. İnternet bağlantınızı kontrol edin.')
   }

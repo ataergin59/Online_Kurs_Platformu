@@ -1,15 +1,24 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { API_BASE, setSlowHandler } from '../api/client'
 import { useAuth } from '../auth/useAuth'
+import { useCart } from '../cart/useCart'
 import { ROLES } from '../utils/format'
 
 const YEAR = new Date().getFullYear()
 
 export default function Layout() {
   const { user, logout, isInstructor, isAdmin, isStudent } = useAuth()
+  const { count } = useCart()
   const [menuOpen, setMenuOpen] = useState(false)
+  const [slow, setSlow] = useState(false)
   const navigate = useNavigate()
   const close = () => setMenuOpen(false)
+
+  useEffect(() => {
+    setSlowHandler(setSlow)
+    return () => setSlowHandler(() => {})
+  }, [])
 
   const handleLogout = () => {
     logout()
@@ -41,11 +50,22 @@ export default function Layout() {
           <nav id="ana-menu" className={`main-nav ${menuOpen ? 'open' : ''}`} aria-label="Ana menü">
             <ul>
               <li><NavLink to="/" end onClick={close}>Kurslar</NavLink></li>
-              {isStudent && <li><NavLink to="/kayitlarim" onClick={close}>Kayıtlarım</NavLink></li>}
+              {isStudent && (
+                <>
+                  <li><NavLink to="/kayitlarim" onClick={close}>Kayıtlarım</NavLink></li>
+                  <li><NavLink to="/favorilerim" onClick={close}>Favorilerim</NavLink></li>
+                  <li>
+                    <NavLink to="/sepet" onClick={close}>
+                      Sepet{count > 0 && <span className="cart-badge">{count}<span className="sr-only"> kurs</span></span>}
+                    </NavLink>
+                  </li>
+                </>
+              )}
               {(isInstructor || isAdmin) && (
                 <>
                   <li><NavLink to="/kurslarim" onClick={close}>{isAdmin ? 'Kurs Yönetimi' : 'Kurslarım'}</NavLink></li>
                   <li><NavLink to="/kurs/yeni" onClick={close}>Kurs Ekle</NavLink></li>
+                  {isInstructor && <li><NavLink to="/profilim" onClick={close}>Profilim</NavLink></li>}
                 </>
               )}
             </ul>
@@ -69,12 +89,18 @@ export default function Layout() {
       </header>
 
       <main id="icerik" className="container site-main">
+        {slow && (
+          <div className="alert slow-notice" role="status">
+            Sunucu uyku modundan uyanıyor, ilk açılış bir dakikaya kadar sürebilir…
+          </div>
+        )}
         <Outlet />
       </main>
 
       <footer className="site-footer">
-        <div className="container">
-          <p>© {YEAR} Online Kurs Platformu · BMB315 Dönem Projesi</p>
+        <div className="container footer-inner">
+          <p>© {YEAR} Online Kurs Platformu</p>
+          <a href={`${API_BASE}/swagger`} target="_blank" rel="noopener noreferrer">API dokümantasyonu</a>
         </div>
       </footer>
     </>

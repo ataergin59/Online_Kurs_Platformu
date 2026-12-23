@@ -8,6 +8,7 @@ import { LEVELS } from '../utils/format'
 const SORTS = {
   newest: 'En yeni',
   popular: 'En popüler',
+  rating: 'En yüksek puan',
   title: 'Ada göre (A-Z)',
   price_asc: 'Fiyat (artan)',
   price_desc: 'Fiyat (azalan)',
@@ -85,7 +86,7 @@ export default function CoursesPage() {
     <>
       <section className="hero">
         <h1>Öğrenmeye bugün başlayın</h1>
-        <p>Alanında uzman eğitmenlerden yazılım, veritabanı, tasarım ve veri bilimi kursları.</p>
+        <p>Yazılımdan tasarıma, siber güvenlikten yabancı dile kurslar. Bölümleri tamamlayın, sınavı geçin, sertifikanızı alın.</p>
       </section>
 
       <section aria-labelledby="filtre-baslik" className="filters card">
@@ -117,6 +118,7 @@ export default function CoursesPage() {
               <option value="0">Yalnızca ücretsiz</option>
               <option value="200">200 ₺ ve altı</option>
               <option value="300">300 ₺ ve altı</option>
+              <option value="400">400 ₺ ve altı</option>
             </select>
           </div>
           <div className="field">

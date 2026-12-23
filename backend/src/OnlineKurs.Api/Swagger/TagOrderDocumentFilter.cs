@@ -12,7 +12,11 @@ public class TagOrderDocumentFilter : IDocumentFilter
         ["2. Kurslar"] = "Kurs listeleme (arama, filtre, sıralama, sayfalama) ve kurs yönetimi",
         ["3. Bölümler (Dersler)"] = "Bir kursa ait bölümler; içerik yalnızca kayıtlı öğrenci, eğitmen ve admin için",
         ["4. Kayıtlar"] = "Öğrencilerin kurslara kaydı, ilerleme takibi ve kurs öğrenci listesi",
-        ["5. Eğitmenler"] = "Eğitmen profilleri"
+        ["5. Eğitmenler"] = "Eğitmen profilleri",
+        ["6. Sepet ve Siparişler"] = "Ücretli kurslar için sepet, demo satın alma ve sipariş geçmişi",
+        ["7. Favoriler"] = "Öğrencinin favori kursları",
+        ["8. Değerlendirmeler"] = "Kursa kayıtlı öğrencilerin puan ve yorumları",
+        ["9. Sınav ve Sertifika"] = "Kurs bitirme sınavı, soru yönetimi ve sertifika doğrulama"
     };
 
     public void Apply(OpenApiDocument swaggerDoc, DocumentFilterContext context)

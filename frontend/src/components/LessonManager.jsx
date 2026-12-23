@@ -3,7 +3,7 @@ import { api } from '../api/client'
 import { formatMinutes } from '../utils/format'
 import FormField from './FormField'
 
-const empty = (orderNo) => ({ title: '', content: '', videoUrl: '', durationMinutes: '10', orderNo: String(orderNo) })
+const empty = (orderNo) => ({ title: '', content: '', videoUrl: '', durationMinutes: '10', orderNo: String(orderNo), isFreePreview: false })
 
 /** Kurs düzenleme ekranında bölüm ekleme / düzenleme / silme. */
 export default function LessonManager({ courseId }) {
@@ -41,6 +41,7 @@ export default function LessonManager({ courseId }) {
       setForm({
         title: l.title, content: l.content, videoUrl: l.videoUrl ?? '',
         durationMinutes: String(l.durationMinutes), orderNo: String(l.orderNo),
+        isFreePreview: l.isFreePreview,
       })
     } catch (err) {
       setMessage(err.message)
@@ -70,6 +71,7 @@ export default function LessonManager({ courseId }) {
       videoUrl: form.videoUrl.trim() || null,
       durationMinutes: Number(form.durationMinutes),
       orderNo: Number(form.orderNo),
+      isFreePreview: form.isFreePreview,
     }
     setBusy(true)
     try {
@@ -107,7 +109,7 @@ export default function LessonManager({ courseId }) {
           {lessons.map((l) => (
             <li key={l.id} className={editingId === l.id ? 'editing' : ''}>
               <span className="lesson-no">{l.orderNo}</span>
-              <span className="manage-title">{l.title} <small>{formatMinutes(l.durationMinutes)}</small></span>
+              <span className="manage-title">{l.title} <small>{formatMinutes(l.durationMinutes)}{l.isFreePreview && ' · önizleme'}</small></span>
               <button type="button" className="btn btn-ghost btn-sm" onClick={() => startEdit(l.id)}>Düzenle</button>
               <button type="button" className="btn btn-ghost btn-sm danger-text" onClick={() => remove(l)}>Sil</button>
             </li>
@@ -127,6 +129,13 @@ export default function LessonManager({ courseId }) {
           <FormField label="Sıra no" name="orderNo" type="number" min="1" max="1000"
             value={form.orderNo} onChange={update} error={errors.orderNo} />
         </div>
+        <label className="checkbox">
+          <input type="checkbox" checked={form.isFreePreview} onChange={(e) => setForm((f) => ({ ...f, isFreePreview: e.target.checked }))} />
+          <span>
+            <strong>Ücretsiz önizleme</strong>
+            <small>Bu bölümü herkes kursa kayıt olmadan izleyebilir.</small>
+          </span>
+        </label>
         <div className="form-actions">
           <button type="submit" className="btn btn-primary" disabled={busy}>
             {busy ? 'Kaydediliyor…' : editingId ? 'Bölümü Kaydet' : 'Bölüm Ekle'}

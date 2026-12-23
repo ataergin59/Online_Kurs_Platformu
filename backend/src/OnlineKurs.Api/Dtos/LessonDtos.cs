@@ -2,9 +2,9 @@ using System.ComponentModel.DataAnnotations;
 
 namespace OnlineKurs.Api.Dtos;
 
-public record LessonSummaryDto(int Id, string Title, int DurationMinutes, int OrderNo);
+public record LessonSummaryDto(int Id, string Title, int DurationMinutes, int OrderNo, bool IsFreePreview, bool IsCompleted);
 
-public record LessonDto(int Id, int CourseId, string Title, string Content, string? VideoUrl, int DurationMinutes, int OrderNo);
+public record LessonDto(int Id, int CourseId, string Title, string Content, string? VideoUrl, int DurationMinutes, int OrderNo, bool IsFreePreview);
 
 /// <summary>Bölüm (ders) oluşturma / güncelleme isteği.</summary>
 public class LessonUpsertRequest
@@ -31,4 +31,8 @@ public class LessonUpsertRequest
     /// <example>1</example>
     [Range(1, 1000, ErrorMessage = "Sıra numarası 1-1000 arasında olmalıdır.")]
     public int OrderNo { get; set; }
+
+    /// <summary>true ise ders kursa kayıt olmadan izlenebilir.</summary>
+    /// <example>false</example>
+    public bool IsFreePreview { get; set; }
 }

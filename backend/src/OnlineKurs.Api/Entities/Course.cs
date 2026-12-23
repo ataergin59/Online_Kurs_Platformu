@@ -16,4 +16,6 @@ public class Course
     public Instructor Instructor { get; set; } = null!;
     public ICollection<Lesson> Lessons { get; set; } = new List<Lesson>();
     public ICollection<Enrollment> Enrollments { get; set; } = new List<Enrollment>();
+    public ICollection<Review> Reviews { get; set; } = new List<Review>();
+    public ICollection<QuizQuestion> QuizQuestions { get; set; } = new List<QuizQuestion>();
 }

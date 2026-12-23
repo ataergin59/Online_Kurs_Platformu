@@ -50,7 +50,7 @@ public class ApiFactory : WebApplicationFactory<Program>
     }
 
     /// <summary>Verilen eğitmen istemcisiyle yayınlanmış bir kurs ve bir bölüm oluşturur.</summary>
-    public static async Task<(int CourseId, int LessonId)> CreateCourseWithLessonAsync(HttpClient instructor, bool published = true)
+    public static async Task<(int CourseId, int LessonId)> CreateCourseWithLessonAsync(HttpClient instructor, bool published = true, decimal price = 0)
     {
         var course = await instructor.PostAsJsonAsync("/api/courses", new
         {
@@ -58,7 +58,7 @@ public class ApiFactory : WebApplicationFactory<Program>
             description = "Açıklama",
             category = "Test",
             level = "Beginner",
-            price = 0,
+            price,
             isPublished = published
         });
         course.EnsureSuccessStatusCode();
