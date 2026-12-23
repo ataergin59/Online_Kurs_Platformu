@@ -3,6 +3,8 @@ import { defineConfig } from 'vite'
 
 // Geliştirmede /api istekleri ASP.NET Core API'ye yönlendirilir.
 export default defineConfig({
+  // GitHub Pages siteyi alt klasörde yayınlar (/Online_Kurs_Platformu/).
+  base: process.env.BASE_PATH ?? '/',
   plugins: [react()],
   server: {
     port: 5173,
