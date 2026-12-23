@@ -24,7 +24,8 @@ export default function LessonManager({ courseId }) {
     api(`/courses/${courseId}/lessons`)
       .then((list) => {
         setLessons(list)
-        setForm(empty(nextOrder(list)))
+        // Liste yüklenirken yazılmaya başlanan bilgiler silinmesin; yalnızca sıra numarası önerilir.
+        setForm((f) => ({ ...f, orderNo: String(nextOrder(list)) }))
       })
       .catch((err) => setMessage(err.message))
   }, [courseId])
@@ -56,8 +57,8 @@ export default function LessonManager({ courseId }) {
     e.preventDefault()
     const local = {}
     if (form.title.trim().length < 2) local.title = 'Başlık en az 2 karakter olmalıdır.'
-    if (!(Number(form.durationMinutes) >= 1 && Number(form.durationMinutes) <= 600)) local.durationMinutes = 'Süre 1-600 dakika olmalıdır.'
-    if (!(Number(form.orderNo) >= 1)) local.orderNo = 'Sıra numarası 1 veya büyük olmalıdır.'
+    if (!isWholeBetween(form.durationMinutes, 1, 600)) local.durationMinutes = 'Süre 1-600 arasında bir tam sayı olmalıdır.'
+    if (!isWholeBetween(form.orderNo, 1, 1000)) local.orderNo = 'Sıra numarası 1-1000 arasında bir tam sayı olmalıdır.'
     if (form.videoUrl && !/^https?:\/\//i.test(form.videoUrl.trim())) local.videoUrl = 'Adres http:// veya https:// ile başlamalıdır.'
     setErrors(local)
     setMessage('')
@@ -135,6 +136,11 @@ export default function LessonManager({ courseId }) {
       </form>
     </section>
   )
+}
+
+function isWholeBetween(value, min, max) {
+  const n = Number(value)
+  return Number.isInteger(n) && n >= min && n <= max
 }
 
 function nextOrder(list) {
