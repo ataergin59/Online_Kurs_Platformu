@@ -88,4 +88,31 @@ public class InstructorsController : ControllerBase
 
         return await GetById(instructor.Id);
     }
+
+    /// <summary>Oturumdaki eğitmenin özeti: öğrenci sayısı, tamamlama oranı, gelir ve cevap bekleyen sorular.</summary>
+    [HttpGet("me/summary")]
+    [Authorize(Roles = Roles.Instructor)]
+    [ProducesResponseType(typeof(InstructorSummaryDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<InstructorSummaryDto>> GetSummary()
+    {
+        var instructorId = await _current.GetInstructorIdAsync();
+        if (instructorId is null) return NotFound();
+
+        var enrollments = _db.Enrollments.Where(e => e.Course.InstructorId == instructorId);
+        var total = await enrollments.CountAsync();
+        var completed = await enrollments.CountAsync(e => e.ProgressPercent == 100);
+        var students = await enrollments.Select(e => e.UserId).Distinct().CountAsync();
+        var revenue = await _db.OrderItems.Where(i => i.Course != null && i.Course.InstructorId == instructorId).SumAsync(i => i.Price);
+        var pending = await _db.LessonQuestions.AsNoTracking()
+            .Where(q => q.Answer == null && q.Lesson.Course.InstructorId == instructorId)
+            .OrderBy(q => q.CreatedAt)
+            .Select(q => new PendingQuestionDto(q.Id, q.Lesson.CourseId, q.Lesson.Course.Title, q.Lesson.Course.Category,
+                q.LessonId, q.Lesson.Title, q.User.FullName, q.Text, q.CreatedAt))
+            .ToListAsync();
+
+        return Ok(new InstructorSummaryDto(students, total, ProgressService.Percent(completed, total), revenue, pending));
+    }
 }

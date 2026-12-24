@@ -41,6 +41,19 @@ public class LoginRequest
     public string Password { get; set; } = string.Empty;
 }
 
+public class ChangePasswordRequest
+{
+    /// <example>Sifre1234</example>
+    [Required(ErrorMessage = "Mevcut şifre zorunludur.")]
+    public string CurrentPassword { get; set; } = string.Empty;
+
+    /// <example>YeniSifre1234</example>
+    [Required(ErrorMessage = "Yeni şifre zorunludur.")]
+    [StringLength(64, MinimumLength = 8, ErrorMessage = "Şifre 8-64 karakter olmalıdır.")]
+    [RegularExpression(@"^(?=.*[A-Za-z])(?=.*\d).+$", ErrorMessage = "Şifre en az bir harf ve bir rakam içermelidir.")]
+    public string NewPassword { get; set; } = string.Empty;
+}
+
 public record UserDto(int Id, string FullName, string Email, string Role, int? InstructorId);
 
 public record AuthResponse(string Token, DateTime ExpiresAt, UserDto User);

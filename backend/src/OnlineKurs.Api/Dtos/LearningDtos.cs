@@ -53,7 +53,7 @@ public record QuizResultDto(int Score, bool Passed, int CorrectCount, int Questi
 // ---------- Sertifika ----------
 
 public record CertificateDto(string Code, string StudentName, int CourseId, string CourseTitle,
-    string InstructorName, int TotalMinutes, int Score, DateTime IssuedAt);
+    string InstructorName, int TotalMinutes, int Score, DateTime IssuedAt, string Category);
 
 // ---------- Değerlendirme ----------
 
