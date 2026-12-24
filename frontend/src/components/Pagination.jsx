@@ -16,7 +16,7 @@ export default function Pagination({ page, totalPages, onChange }) {
   return (
     <nav className="pagination" aria-label="Sayfalama">
       <button type="button" className="btn btn-ghost" disabled={page <= 1} onClick={() => onChange(page - 1)}>
-        ‹ Önceki
+        Önceki
       </button>
       <ol>
         {pageList(page, totalPages).map((p) =>
@@ -38,7 +38,7 @@ export default function Pagination({ page, totalPages, onChange }) {
         )}
       </ol>
       <button type="button" className="btn btn-ghost" disabled={page >= totalPages} onClick={() => onChange(page + 1)}>
-        Sonraki ›
+        Sonraki
       </button>
     </nav>
   )

@@ -1,7 +1,12 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { api } from '../api/client'
+import { Logo } from '../components/Icons'
+import { LineName, RouteStrip } from '../components/Line'
 import { formatDate, formatMinutes } from '../utils/format'
+import { usePageTitle } from '../utils/usePageTitle'
+
+const STOPS = 6 // süs çizgisindeki durak sayısı
 
 /** Yazdırılabilir sertifika. Koda sahip herkes açıp doğrulayabilir. */
 export default function CertificatePage() {
@@ -12,6 +17,8 @@ export default function CertificatePage() {
   useEffect(() => {
     api(`/certificates/${encodeURIComponent(code)}`).then(setCertificate).catch(setError)
   }, [code])
+
+  usePageTitle(certificate && `Sertifika: ${certificate.courseTitle}`)
 
   if (error) {
     return (
@@ -27,12 +34,16 @@ export default function CertificatePage() {
   return (
     <section className="certificate-page">
       <div className="page-head no-print">
-        <p className="muted">✓ Bu sertifika Online Kurs Platformu tarafından doğrulanmıştır.</p>
+        <p className="muted">Bu sertifika Online Kurs Platformu tarafından doğrulanmıştır.</p>
         <button type="button" className="btn btn-primary" onClick={() => window.print()}>Yazdır / PDF kaydet</button>
       </div>
       <article className="certificate">
-        <p className="certificate-brand"><span className="brand-mark" aria-hidden="true">ok</span> Online Kurs Platformu</p>
-        <h1>Başarı Sertifikası</h1>
+        <div className="certificate-top">
+          <span className="certificate-brand"><Logo /> Online Kurs Platformu</span>
+          {certificate.category && <LineName category={certificate.category} />}
+        </div>
+        <RouteStrip large category={certificate.category} total={STOPS} completed={STOPS} />
+        <h1>Başarı sertifikası</h1>
         <p className="certificate-name">{certificate.studentName}</p>
         <p className="certificate-text">
           {formatMinutes(certificate.totalMinutes)} süreli <strong>{certificate.courseTitle}</strong> kursunun bütün bölümlerini

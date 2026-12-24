@@ -4,6 +4,7 @@ import { API_BASE, setSlowHandler } from '../api/client'
 import { useAuth } from '../auth/useAuth'
 import { useCart } from '../cart/useCart'
 import { ROLES } from '../utils/format'
+import { Logo, MenuIcon } from './Icons'
 
 const YEAR = new Date().getFullYear()
 
@@ -32,7 +33,7 @@ export default function Layout() {
       <header className="site-header">
         <div className="container header-inner">
           <Link to="/" className="brand" onClick={close}>
-            <span className="brand-mark" aria-hidden="true">ok</span>
+            <Logo />
             <span>Online Kurs</span>
           </Link>
 
@@ -44,7 +45,7 @@ export default function Layout() {
             onClick={() => setMenuOpen((o) => !o)}
           >
             <span className="sr-only">Menüyü aç/kapat</span>
-            <span aria-hidden="true">☰</span>
+            <MenuIcon open={menuOpen} />
           </button>
 
           <nav id="ana-menu" className={`main-nav ${menuOpen ? 'open' : ''}`} aria-label="Ana menü">
@@ -63,8 +64,8 @@ export default function Layout() {
               )}
               {(isInstructor || isAdmin) && (
                 <>
-                  <li><NavLink to="/kurslarim" onClick={close}>{isAdmin ? 'Kurs Yönetimi' : 'Kurslarım'}</NavLink></li>
-                  <li><NavLink to="/kurs/yeni" onClick={close}>Kurs Ekle</NavLink></li>
+                  <li><NavLink to="/kurslarim" onClick={close}>{isAdmin ? 'Kurs yönetimi' : 'Kurslarım'}</NavLink></li>
+                  <li><NavLink to="/kurs/yeni" onClick={close}>Kurs ekle</NavLink></li>
                   {isInstructor && <li><NavLink to="/profilim" onClick={close}>Profilim</NavLink></li>}
                 </>
               )}
@@ -72,15 +73,15 @@ export default function Layout() {
             <div className="nav-user">
               {user ? (
                 <>
-                  <span className="user-chip" title={user.email}>
+                  <NavLink to="/hesabim" className="user-chip" title="Hesap ayarları" onClick={close}>
                     {user.fullName} <small>{ROLES[user.role]}</small>
-                  </span>
-                  <button type="button" className="btn btn-ghost" onClick={handleLogout}>Çıkış</button>
+                  </NavLink>
+                  <button type="button" className="btn btn-ghost btn-sm" onClick={handleLogout}>Çıkış</button>
                 </>
               ) : (
                 <>
-                  <NavLink to="/giris" className="btn btn-ghost" onClick={close}>Giriş</NavLink>
-                  <NavLink to="/kayit" className="btn btn-primary" onClick={close}>Kayıt Ol</NavLink>
+                  <NavLink to="/giris" className="btn btn-ghost btn-sm" onClick={close}>Giriş yap</NavLink>
+                  <NavLink to="/kayit" className="btn btn-primary btn-sm" onClick={close}>Kayıt ol</NavLink>
                 </>
               )}
             </div>
@@ -88,12 +89,12 @@ export default function Layout() {
         </div>
       </header>
 
+      {slow && (
+        <div className="slow-notice" role="status">
+          <p className="container">Sunucu uyku modundan uyanıyor, ilk açılış bir dakikaya kadar sürebilir…</p>
+        </div>
+      )}
       <main id="icerik" className="container site-main">
-        {slow && (
-          <div className="alert slow-notice" role="status">
-            Sunucu uyku modundan uyanıyor, ilk açılış bir dakikaya kadar sürebilir…
-          </div>
-        )}
         <Outlet />
       </main>
 

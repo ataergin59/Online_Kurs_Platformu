@@ -4,6 +4,9 @@ export const LEVELS = {
   Advanced: 'İleri',
 }
 
+/** Cümle içinde: "başlangıç seviyesi", "orta seviye" */
+export const levelPhrase = (level) => (level === 'Beginner' ? 'başlangıç seviyesi' : `${LEVELS[level].toLocaleLowerCase('tr')} seviye`)
+
 export const ROLES = {
   Admin: 'Yönetici',
   Instructor: 'Eğitmen',

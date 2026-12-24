@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
+import AuthArt from '../components/AuthArt'
 import FormField from '../components/FormField'
+import { usePageTitle } from '../utils/usePageTitle'
 
 const EMPTY = { fullName: '', email: '', password: '', passwordAgain: '', role: 'Student' }
 
@@ -13,6 +15,8 @@ export default function RegisterPage() {
   const [errors, setErrors] = useState({})
   const [message, setMessage] = useState('')
   const [submitting, setSubmitting] = useState(false)
+
+  usePageTitle('Kayıt ol')
 
   const from = location.state?.from?.pathname ?? '/'
   if (user) return <Navigate to={from} replace />
@@ -51,14 +55,14 @@ export default function RegisterPage() {
 
   return (
     <section className="auth-page">
-      <div className="card auth-card">
-        <h1>Kayıt Ol</h1>
+      <div className="auth-form">
+        <h1>Kayıt ol</h1>
         <p className="muted">Öğrenci olarak kurslara katılın ya da eğitmen olarak kendi kursunuzu yayınlayın.</p>
 
         {message && <div className="alert alert-error" role="alert">{message}</div>}
 
         <form className="form-grid" onSubmit={handleSubmit} noValidate>
-          <FormField label="Ad Soyad" name="fullName" autoComplete="name"
+          <FormField label="Ad soyad" name="fullName" autoComplete="name"
             value={form.fullName} onChange={update} error={errors.fullName} required />
           <FormField label="E-posta" name="email" type="email" autoComplete="email"
             value={form.email} onChange={update} error={errors.email} required />
@@ -84,12 +88,13 @@ export default function RegisterPage() {
           </fieldset>
 
           <button type="submit" className="btn btn-primary btn-block" disabled={submitting}>
-            {submitting ? 'Hesap oluşturuluyor…' : 'Hesap Oluştur'}
+            {submitting ? 'Hesap oluşturuluyor…' : 'Hesap oluştur'}
           </button>
         </form>
 
         <p className="auth-switch">Zaten hesabınız var mı? <Link to="/giris" state={location.state}>Giriş yapın</Link></p>
       </div>
+      <AuthArt />
     </section>
   )
 }

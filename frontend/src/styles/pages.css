@@ -1,0 +1,261 @@
+/* ---------- Kurs listesi ---------- */
+.filters { margin-bottom: 2.25rem; scroll-margin-top: 5.5rem; }
+.filters form { display: grid; grid-template-columns: 2.2fr repeat(4, 1fr); gap: 0.9rem; align-items: end; }
+.filter-more { display: contents; }
+.filter-toggle { display: none; }
+.list-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem 1.5rem; min-height: 46px; margin-bottom: 1.5rem; }
+.list-head h2 { margin: 0; font-size: 2.2rem; }
+.list-head small { font-family: var(--text); font-size: 1.05rem; font-weight: 500; color: var(--soft); margin-left: 0.6rem; letter-spacing: 0; }
+.course-grid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3rem 2.25rem; transition: opacity 0.15s; }
+.course-grid.is-loading { opacity: 0.5; }
+.course-card { position: relative; height: 100%; display: flex; flex-direction: column; }
+.course-card .route { margin-bottom: 1rem; }
+.course-card h3 { font-size: 1.75rem; line-height: 1.05; margin: 0.7rem 0 0.45rem; }
+.course-card h3 a { text-decoration: none; }
+.course-card:hover h3 a { text-decoration: underline; text-decoration-thickness: 0.08em; }
+.stretched::after { content: ''; position: absolute; inset: 0; }
+.course-card p { margin: 0; color: var(--soft); }
+.course-card-bottom { margin-top: auto; padding-top: 1rem; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.25rem 1rem; }
+.course-card-head { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; }
+.price { font-family: var(--sign); font-weight: 750; font-size: 1.45rem; }
+.badge-draft { padding: 0.12rem 0.65rem; border-radius: 99px; background: #fff; border: 2px dashed var(--ink); color: var(--ink); font-size: 0.88rem; font-weight: 650; white-space: nowrap; }
+.pill { font-weight: 650; }
+
+.pagination { display: flex; justify-content: center; align-items: center; gap: 0.75rem; margin-top: 4rem; flex-wrap: wrap; }
+.pagination ol { list-style: none; display: flex; gap: 0.25rem; margin: 0; padding: 0; }
+.pagination li button { min-width: 46px; height: 46px; border-radius: 50%; border: 0; background: none; font: inherit; font-weight: 700; cursor: pointer; }
+.pagination li button:hover { background: var(--tint); }
+.pagination li button.current { background: var(--ink); color: #fff; }
+.pagination .gap { align-self: center; color: var(--soft); padding: 0 0.2rem; }
+
+@media (max-width: 1040px) {
+  .course-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .filters form { grid-template-columns: repeat(2, 1fr); }
+  .filter-search { grid-column: 1 / -1; }
+}
+@media (max-width: 640px) {
+  .course-grid { grid-template-columns: 1fr; gap: 2.5rem; }
+  .filters { padding: 1.1rem; }
+  .filters form { grid-template-columns: 1fr auto; }
+  .filter-search { grid-column: auto; }
+  .filter-toggle { display: inline-flex; min-height: 48px; padding-inline: 1rem; }
+  .filter-more { display: none; grid-column: 1 / -1; gap: 0.9rem; grid-template-columns: 1fr 1fr; }
+  .filter-more.open { display: grid; }
+}
+
+/* ---------- Kurs sayfası ---------- */
+.detail-layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 4rem; align-items: start; }
+.detail-main section { margin-bottom: 3.25rem; }
+.description { white-space: pre-line; overflow-wrap: anywhere; max-width: 66ch; margin: 0; }
+.lead { font-size: 1.25rem; line-height: 1.45; }
+.detail-side { position: sticky; top: 92px; }
+.price.big { font-size: 2.9rem; font-weight: 800; line-height: 1; margin: 0 0 1.1rem; }
+.summary { margin: 0 0 1.4rem; display: grid; gap: 0.4rem; }
+.summary div { display: flex; justify-content: space-between; gap: 1rem; }
+.summary dt { color: var(--soft); }
+.summary dd { margin: 0; font-weight: 650; }
+.side-actions, .owner-actions { display: grid; gap: 0.6rem; }
+.owner-actions { margin-top: 1.5rem; }
+.side-actions p { margin: 0; }
+.side-progress p { margin: 0 0 0.6rem; }
+.enrolled-note { font-weight: 650; }
+@media (max-width: 900px) {
+  .detail-layout { grid-template-columns: minmax(0, 1fr); gap: 2.5rem; }
+  .detail-side { position: static; order: -1; }
+}
+
+/* ---------- Puan ve değerlendirmeler ---------- */
+.rating { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem; }
+.stars { letter-spacing: 0.04em; white-space: nowrap; }
+.stars-empty { opacity: 0.25; }
+.review-list, .question-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.75rem; }
+.review-list p { margin: 0.35rem 0; }
+.review-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.15rem 0.9rem; }
+.review-form { margin-bottom: 2rem; }
+.star-picker { border: 0; margin: 0; padding: 0; }
+.star-picker label { display: inline-block; font-size: 2.3rem; line-height: 1.1; padding-right: 0.25rem; color: #aab2ba; cursor: pointer; }
+.star-picker label.on { color: var(--ink); }
+.star-picker input, .role-picker input { position: absolute; opacity: 0; pointer-events: none; }
+.star-picker label:has(input:focus-visible), .role-picker label:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 8px; }
+
+/* ---------- Ders ekranı ---------- */
+.player-layout { grid-template-columns: minmax(0, 1fr) 340px; }
+.player-side { position: sticky; top: 92px; max-height: calc(100vh - 110px); overflow-y: auto; }
+.lesson-text { font-size: 1.18rem; line-height: 1.65; }
+.video-frame { aspect-ratio: 16 / 9; margin: 0 0 2rem; background: #000; }
+.video-frame iframe { width: 100%; height: 100%; border: 0; display: block; }
+.player-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-top: 2.5rem; }
+.player-actions .spacer { flex: 1; }
+.done-note { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 650; }
+@media (max-width: 600px) { .player-actions { justify-content: space-between; } .player-actions .spacer { display: none; } .player-actions .done-note, .player-actions .btn-primary { order: -1; flex-basis: 100%; } }
+.finish-box { margin: 2rem 0 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.9rem; padding: 1.25rem; }
+.finish-box p { margin: 0; }
+@media (max-width: 900px) {
+  .player-layout { grid-template-columns: minmax(0, 1fr); }
+  .player-side { position: static; max-height: none; order: 1; }
+}
+
+/* ---------- Soru-cevap ---------- */
+.questions { margin-top: 4rem; }
+.questions .form-grid { margin-bottom: 2.25rem; }
+.question-text { margin: 0.25rem 0 0.4rem; font-size: 1.12rem; }
+.answer { margin: 0.75rem 0 0.4rem; padding: 0.95rem 1.15rem; border-radius: 4px 14px 14px 14px; background: var(--tint); }
+.answer p { margin: 0.2rem 0 0; }
+.answer-form { margin: 0.75rem 0 0 !important; }
+
+/* ---------- Kayıtlarım ---------- */
+.journeys { list-style: none; margin: 0; padding: 0; display: grid; gap: 3.25rem; }
+.journey { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1.1rem 2rem; align-items: end; }
+.journey h2 { font-size: 2.1rem; margin: 0.5rem 0 0; }
+.journey h2 a { text-decoration: none; }
+.journey h2 a:hover { text-decoration: underline; }
+.journey .route { grid-column: 1 / -1; }
+.journey-foot { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.35rem 2rem; }
+.journey-foot p { margin: 0; }
+.certificate-section { margin-top: 4.5rem; }
+@media (max-width: 700px) { .journey { grid-template-columns: 1fr; } .journey > .btn { order: 3; } }
+
+/* ---------- Eğitmen ekranları ---------- */
+.instructor-summary { margin-bottom: 3.25rem; }
+.figures { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 1.25rem 2rem; margin: 0; }
+.figures dt { color: var(--soft); }
+.figures dd { margin: 0; font-family: var(--sign); font-size: 2.3rem; font-weight: 750; line-height: 1.1; }
+.figures div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+.pending { margin-top: 2.5rem; }
+.pending ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.4rem; }
+.pending li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 1rem; align-items: center; }
+.pending p { margin: 0; }
+.pending .line-badge { font-size: 1.1rem; }
+@media (max-width: 700px) {
+  .figures { grid-template-columns: 1fr 1fr; justify-content: stretch; }
+  .pending li { grid-template-columns: auto minmax(0, 1fr); }
+  .pending li .btn { grid-column: 2; justify-self: start; }
+}
+.data-table { width: 100%; border-collapse: collapse; }
+.data-table th { text-align: left; font-weight: 600; color: var(--soft); padding: 0 1rem 0.6rem 0; border-bottom: 4px solid var(--ink); }
+.data-table td { padding: 1rem 1rem 1rem 0; border-bottom: 1px solid var(--rule); vertical-align: middle; }
+.table-wrap { overflow-x: auto; }
+.row-actions { white-space: nowrap; text-align: right; }
+.data-table .row-actions { padding-right: 0; }
+.row-actions .btn + .btn { margin-left: 0.4rem; }
+.strong-link { font-family: var(--sign); font-size: 1.3rem; font-weight: 700; line-height: 1.15; text-decoration: none; }
+.strong-link:hover { text-decoration: underline; }
+.course-cell { display: flex; align-items: center; gap: 0.8rem; }
+.sub-row td { background: var(--tint); padding: 1rem; }
+.sub-row p { margin: 0; }
+.student-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
+.student-list li { display: grid; grid-template-columns: 1fr 180px 3.2rem; gap: 0.9rem; align-items: center; }
+.progress { display: block; height: 10px; background: var(--line-pale); }
+.progress span { display: block; height: 100%; background: var(--line); }
+@media (max-width: 780px) {
+  /* Tablo dar ekranda alt alta satırlara döner. */
+  .data-table thead { display: none; }
+  .data-table, .data-table tbody, .data-table tr, .data-table td { display: block; width: 100%; }
+  .data-table tr { border-bottom: 1px solid var(--rule); padding: 0.9rem 0; }
+  .data-table td { border: 0; padding: 0.2rem 0; }
+  .data-table td[data-label]:not([data-label='Kurs'])::before { content: attr(data-label); display: inline-block; width: 6rem; color: var(--soft); }
+  .data-table .sub-row td { padding: 1rem; }
+  .row-actions { text-align: left; margin-top: 0.5rem; }
+  .student-list li { grid-template-columns: 1fr 3.2rem; }
+  .student-list li > :first-child { grid-column: 1 / -1; }
+}
+
+.breadcrumb + h1 { margin: 0.9rem 0 2rem; }
+.form-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem; align-items: start; }
+.form-column { display: grid; gap: 2rem; min-width: 0; }
+.form-layout h2 { margin-bottom: 0.4rem; }
+.lesson-manager > p { margin: 0 0 1rem; }
+.manage-list { list-style: none; margin: 0 0 1.75rem; padding: 0; }
+.manage-list li { display: grid; grid-template-columns: 2.2rem minmax(0, 1fr) auto auto; gap: 0.6rem; align-items: center; padding: 0.7rem 0; border-bottom: 1px solid var(--rule); }
+.manage-list li.question-item { grid-template-columns: 2.2rem minmax(0, 1fr) auto; }
+.manage-list li.editing { background: #ffc800; margin-inline: -0.75rem; padding-inline: 0.75rem; }
+.lesson-no { font-family: var(--sign); font-size: 1.3rem; font-weight: 750; }
+.manage-title { font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.manage-title small { display: block; color: var(--soft); font-weight: 500; }
+.option-editor { border: 0; margin: 0; padding: 0; display: grid; gap: 0.6rem; min-width: 0; }
+.option-editor legend { margin-bottom: 0.5rem; }
+.option-row { display: grid; grid-template-columns: auto 1fr; gap: 0.7rem; align-items: center; }
+.option-row input[type='radio'], .question input { width: 1.3rem; height: 1.3rem; accent-color: var(--ink); }
+.hint-card p { margin: 0; }
+@media (max-width: 960px) { .form-layout { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 560px) { .manage-list li { grid-template-columns: 2.2rem 1fr auto; } .manage-list li .btn:nth-of-type(1) { grid-column: 2; justify-self: start; } .manage-list li.question-item .btn:nth-of-type(1) { grid-column: 3; } }
+
+.instructor-head { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1.25rem 2rem; align-items: start; margin-bottom: 4rem; }
+.instructor-head p { margin: 0.6rem 0 0; }
+.instructor-head .btn { margin-top: 1.1rem; }
+.avatar { display: grid; place-items: center; width: 108px; height: 108px; border-radius: 50%; background: #fff; border: 12px solid var(--ink); font-family: var(--sign); font-size: 2rem; font-weight: 800; }
+@media (max-width: 600px) { .instructor-head { grid-template-columns: 1fr; } }
+
+/* ---------- Giriş, kayıt, hesap ---------- */
+.auth-page { display: grid; grid-template-columns: minmax(0, 460px) minmax(0, 1fr); gap: 5rem; align-items: center; min-height: 560px; }
+.auth-form > p.muted { margin: 0.75rem 0 1.75rem; }
+.auth-art { align-self: stretch; position: relative; min-height: 520px; }
+.auth-art svg { position: absolute; inset: -2.5rem 0 -5rem; width: 100%; height: calc(100% + 7.5rem); max-width: none; overflow: visible; }
+.auth-switch { margin: 1.75rem 0 0; }
+.auth-switch a { font-weight: 700; }
+.auth-hint { margin: 0.5rem 0 0; color: var(--soft); }
+.role-picker { border: 0; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+.role-picker legend { margin-bottom: 0.4rem; }
+.role-picker label { display: grid; align-content: start; gap: 0.2rem; padding: 0.85rem 1rem; border: 2px solid var(--field); border-radius: 12px; cursor: pointer; }
+.role-picker label.selected { border-color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+.role-picker span { font-size: 0.94rem; line-height: 1.35; color: var(--soft); }
+.account-info { display: grid; gap: 0.4rem; margin: 0 0 2.75rem; }
+.account-info div { display: grid; grid-template-columns: 7rem 1fr; }
+.account-info dt { color: var(--soft); }
+.account-info dd { margin: 0; font-weight: 650; overflow-wrap: anywhere; }
+@media (max-width: 900px) { .auth-page { grid-template-columns: minmax(0, 520px); min-height: 0; } .auth-art { display: none; } }
+@media (max-width: 480px) { .role-picker { grid-template-columns: 1fr; } }
+
+/* ---------- Sınav ---------- */
+.quiz-page { width: min(760px, 100%); }
+.quiz-page form { gap: 2.75rem; }
+.question { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: 0.35rem; }
+.question legend { float: left; width: 100%; padding: 0; margin-bottom: 0.5rem; font-family: var(--sign); font-size: 1.5rem; font-weight: 700; line-height: 1.15; }
+.question label { display: flex; gap: 0.8rem; align-items: center; padding: 0.7rem 0.9rem; border-radius: 10px; background: var(--tint); cursor: pointer; }
+.question label:hover { background: #dfe4e9; }
+.question label.selected { background: var(--ink); color: #fff; }
+.question label.selected input { accent-color: #fff; }
+.question:disabled label { cursor: default; }
+.question.wrong label.selected { background: var(--danger); }
+.question.right label.selected { background: var(--success); }
+.right-note { color: var(--success); font-weight: 600; margin: 0; }
+.quiz-result { display: flex; gap: 2rem; align-items: center; margin-bottom: 3rem; }
+.quiz-result p { margin: 0 0 1.1rem; }
+.quiz-result h2 { margin-bottom: 0.35rem; }
+.quiz-result .score { flex: none; display: grid; place-items: center; width: 128px; height: 128px; margin: 0; border-radius: 50%; background: #fff; border: 14px solid var(--success); font-family: var(--sign); font-size: 2.7rem; font-weight: 800; }
+.quiz-result.failed .score { border-color: var(--danger); }
+@media (max-width: 600px) { .quiz-result { flex-direction: column; align-items: flex-start; } }
+
+/* ---------- Sertifika ---------- */
+.certificate { max-width: 960px; border: 5px solid var(--ink); border-radius: 26px; padding: clamp(1.5rem, 5vw, 3.5rem); background: #fff; }
+.certificate-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem 2rem; }
+.certificate-brand { display: inline-flex; align-items: center; gap: 0.6rem; font-family: var(--sign); font-size: 1.4rem; font-weight: 800; }
+.certificate-brand svg { width: 48px; height: 32px; }
+.certificate .route { margin: 2.25rem 0 2.5rem; }
+.certificate h1 { font-size: 1.6rem; font-weight: 700; letter-spacing: 0; }
+.certificate-name { font-family: var(--sign); font-size: clamp(2.6rem, 8vw, 5rem); font-weight: 800; line-height: 0.95; letter-spacing: -0.015em; margin: 0.35rem 0 1.25rem; overflow-wrap: anywhere; }
+.certificate-text { max-width: 50ch; margin: 0 0 2.75rem; font-size: 1.15rem; }
+.certificate dl { display: flex; flex-wrap: wrap; gap: 1rem 3.5rem; margin: 0; }
+.certificate dt { color: var(--soft); }
+.certificate dd { margin: 0; font-weight: 650; }
+@media print {
+  @page { size: A4 landscape; margin: 12mm; }
+  .site-header, .site-footer, .no-print, .skip-link { display: none !important; }
+  .site-main { padding: 0; }
+  .certificate { max-width: none; }
+  .certificate, .certificate * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}
+
+/* ---------- Sepet ve sipariş ---------- */
+.cart-list { list-style: none; margin: 0; padding: 0; }
+.cart-list li { display: flex; align-items: center; gap: 1.1rem; padding: 1.1rem 0; border-bottom: 1px solid var(--rule); }
+.cart-list li:first-child { border-top: 4px solid var(--ink); }
+.cart-list li > div { flex: 1; min-width: 0; }
+.cart-side { order: 0; }
+.cart-side .field-hint { margin-top: 0.9rem; }
+.order-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.5rem; }
+.order-list ul { list-style: none; margin: 0.9rem 0 0; padding: 0; display: grid; gap: 0.4rem; }
+.order-list ul li { display: flex; justify-content: space-between; gap: 1rem; }
+.order-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 1rem; }
+.order-head .price { margin-left: auto; }
+@media (max-width: 600px) { .cart-list li { flex-wrap: wrap; } .cart-list li > div { flex-basis: 70%; } }

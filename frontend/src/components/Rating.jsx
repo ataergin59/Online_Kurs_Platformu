@@ -7,7 +7,7 @@ export default function Rating({ average, count }) {
     <span className="rating">
       <Stars value={average} />
       <strong>{number.format(average)}</strong>
-      <span className="muted">({count} değerlendirme)</span>
+      <span className="muted">({count})<span className="sr-only"> değerlendirme</span></span>
     </span>
   )
 }

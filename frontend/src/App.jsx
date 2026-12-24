@@ -1,6 +1,7 @@
 import { Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout'
 import ProtectedRoute from './components/ProtectedRoute'
+import AccountPage from './pages/AccountPage'
 import CartPage from './pages/CartPage'
 import CertificatePage from './pages/CertificatePage'
 import CourseDetailPage from './pages/CourseDetailPage'
@@ -39,6 +40,7 @@ export default function App() {
         <Route path="sepet" element={<ProtectedRoute roles={STUDENT}><CartPage /></ProtectedRoute>} />
         <Route path="siparislerim" element={<ProtectedRoute roles={STUDENT}><OrdersPage /></ProtectedRoute>} />
         <Route path="profilim" element={<ProtectedRoute roles={['Instructor']}><ProfilePage /></ProtectedRoute>} />
+        <Route path="hesabim" element={<ProtectedRoute><AccountPage /></ProtectedRoute>} />
         <Route path="giris" element={<LoginPage />} />
         <Route path="kayit" element={<RegisterPage />} />
         <Route path="*" element={<NotFoundPage />} />

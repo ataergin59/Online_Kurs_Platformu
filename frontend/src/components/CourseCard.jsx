@@ -1,26 +1,23 @@
 import { Link } from 'react-router-dom'
-import { formatPrice, LEVELS } from '../utils/format'
+import { formatPrice, levelPhrase } from '../utils/format'
+import { LineName, RouteStrip } from './Line'
 import Rating from './Rating'
 
+/** Listedeki kurs: üstte bölüm sayısı kadar durağı olan hat, altında bilgiler. */
 export default function CourseCard({ course }) {
   return (
     <article className="course-card">
-      <div className="course-card-top">
-        <span className="tag">{course.category}</span>
-        <span className={`level level-${course.level.toLowerCase()}`}>{LEVELS[course.level]}</span>
+      <RouteStrip category={course.category} total={course.lessonCount} />
+      <div className="course-card-head">
+        <LineName category={course.category} />
+        {!course.isPublished && <span className="badge-draft">Taslak</span>}
       </div>
-      <h3>
-        <Link to={`/kurs/${course.id}`} className="stretched">{course.title}</Link>
-      </h3>
-      <p className="course-instructor">{course.instructorName}</p>
-      <Rating average={course.averageRating} count={course.reviewCount} />
-      <dl className="course-meta">
-        <div><dt>Bölüm</dt><dd>{course.lessonCount}</dd></div>
-        <div><dt>Öğrenci</dt><dd>{course.enrollmentCount}</dd></div>
-      </dl>
+      <h3><Link to={`/kurs/${course.id}`} className="stretched">{course.title}</Link></h3>
+      <p>{course.instructorName}</p>
+      <p>{course.lessonCount} bölüm, {levelPhrase(course.level)}</p>
       <div className="course-card-bottom">
         <strong className="price">{formatPrice(course.price)}</strong>
-        {!course.isPublished && <span className="badge-draft">Taslak</span>}
+        <Rating average={course.averageRating} count={course.reviewCount} />
       </div>
     </article>
   )

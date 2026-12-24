@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../api/client'
-import ProgressBar from '../components/ProgressBar'
+import { LineName, RouteStrip } from '../components/Line'
 import { formatDate } from '../utils/format'
+import { usePageTitle } from '../utils/usePageTitle'
 
 /** Öğrencinin kursları: ilerleme, kaldığı yerden devam, sınav ve sertifikalar. */
 export default function MyEnrollmentsPage() {
@@ -14,6 +15,8 @@ export default function MyEnrollmentsPage() {
     api('/enrollments/me').then(setItems).catch((err) => setError(err.message))
     api('/certificates/me').then(setCertificates).catch(() => {})
   }, [])
+
+  usePageTitle('Kayıtlarım')
 
   const leave = async (enrollment) => {
     if (!window.confirm(`"${enrollment.courseTitle}" kursundan kaydınız silinsin mi? İlerlemeniz de silinir.`)) return
@@ -42,7 +45,7 @@ export default function MyEnrollmentsPage() {
       {error && <div className="alert alert-error" role="alert">{error}</div>}
       {!items && !error && <p className="status">Yükleniyor…</p>}
       {items?.length === 0 && (
-        <div className="empty-state card">
+        <div className="empty-state">
           <h2>Henüz bir kursa kayıtlı değilsiniz</h2>
           <p>Kurs listesinden ilginizi çeken bir kursu seçip kayıt olabilirsiniz.</p>
           <Link to="/" className="btn btn-primary">Kursları keşfet</Link>
@@ -50,22 +53,22 @@ export default function MyEnrollmentsPage() {
       )}
 
       {items?.length > 0 && (
-        <ul className="enrollment-grid">
+        <ul className="journeys">
           {items.map((e) => (
-            <li key={e.id} className="card enrollment-card">
-              <span className="tag">{e.category}</span>
-              <h2><Link to={`/kurs/${e.courseId}`}>{e.courseTitle}</Link></h2>
-              <p className="muted">{e.instructorName} · {formatDate(e.enrolledAt)} tarihinde kayıt</p>
-
-              <p className="progress-label">
-                İlerleme <strong>%{e.progressPercent}</strong> <span className="muted">({e.completedLessonCount}/{e.lessonCount} bölüm)</span>
-              </p>
-              <ProgressBar value={e.progressPercent} label={`${e.courseTitle} ilerlemesi`} />
-              {e.nextLessonTitle && <p className="muted">Sıradaki bölüm: {e.nextLessonTitle}</p>}
-
-              <div className="form-actions">
-                <NextStep enrollment={e} />
-                <button type="button" className="btn btn-ghost btn-sm danger-text" onClick={() => leave(e)}>Kaydı sil</button>
+            <li key={e.id} className="journey">
+              <div>
+                <LineName category={e.category} />
+                <h2><Link to={`/kurs/${e.courseId}`}>{e.courseTitle}</Link></h2>
+              </div>
+              <NextStep enrollment={e} />
+              <RouteStrip large category={e.category} total={e.lessonCount} completed={e.completedLessonCount}
+                label={`${e.lessonCount} bölümden ${e.completedLessonCount} tanesi tamamlandı`} />
+              <div className="journey-foot">
+                <p>
+                  {e.nextLessonTitle ? <>Sıradaki bölüm: <strong>{e.nextLessonTitle}</strong></> : <strong>Bütün bölümler tamamlandı</strong>}
+                  <span className="muted"> ({e.completedLessonCount}/{e.lessonCount})</span>
+                </p>
+                <p className="muted">{e.instructorName}, {formatDate(e.enrolledAt)} tarihinde kayıt. <button type="button" className="link-btn danger-text" onClick={() => leave(e)}>Kaydı sil</button></p>
               </div>
             </li>
           ))}
@@ -75,12 +78,12 @@ export default function MyEnrollmentsPage() {
       {certificates.length > 0 && (
         <section className="certificate-section" aria-labelledby="sertifikalarim">
           <h2 id="sertifikalarim">Sertifikalarım</h2>
-          <ul className="card cart-list">
+          <ul className="cart-list">
             {certificates.map((c) => (
               <li key={c.code}>
                 <div>
-                  <strong>{c.courseTitle}</strong>
-                  <span className="muted block">{formatDate(c.issuedAt)} · sınav puanı {c.score}</span>
+                  <strong className="strong-link">{c.courseTitle}</strong>
+                  <span className="muted block">{formatDate(c.issuedAt)}, sınav puanı {c.score}</span>
                 </div>
                 <Link to={`/sertifika/${c.code}`} className="btn btn-ghost btn-sm">Görüntüle</Link>
               </li>
@@ -95,12 +98,12 @@ export default function MyEnrollmentsPage() {
 function NextStep({ enrollment: e }) {
   if (e.nextLessonId) {
     return (
-      <Link to={`/kurs/${e.courseId}/ders/${e.nextLessonId}`} className="btn btn-primary btn-sm">
-        {e.completedLessonCount > 0 ? 'Kaldığın yerden devam et' : 'Kursa başla'}
+      <Link to={`/kurs/${e.courseId}/ders/${e.nextLessonId}`} className="btn btn-primary">
+        {e.completedLessonCount > 0 ? 'Devam et' : 'Kursa başla'}
       </Link>
     )
   }
-  if (e.certificateCode) return <Link to={`/sertifika/${e.certificateCode}`} className="btn btn-primary btn-sm">Sertifikayı gör</Link>
-  if (e.hasQuiz && e.progressPercent === 100) return <Link to={`/kurs/${e.courseId}/sinav`} className="btn btn-primary btn-sm">Bitirme sınavına gir</Link>
-  return <Link to={`/kurs/${e.courseId}`} className="btn btn-primary btn-sm">Kursu aç</Link>
+  if (e.certificateCode) return <Link to={`/sertifika/${e.certificateCode}`} className="btn btn-primary">Sertifikayı gör</Link>
+  if (e.hasQuiz && e.progressPercent === 100) return <Link to={`/kurs/${e.courseId}/sinav`} className="btn btn-primary">Bitirme sınavına gir</Link>
+  return <Link to={`/kurs/${e.courseId}`} className="btn btn-primary">Kursu aç</Link>
 }

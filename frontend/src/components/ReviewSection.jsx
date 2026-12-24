@@ -99,7 +99,7 @@ function ReviewForm({ courseId, initial, onSaved, onCancel }) {
   return (
     <form className="card form-grid review-form" onSubmit={submit} noValidate>
       <fieldset className="star-picker">
-        <legend>Puanınız{rating > 0 && <span className="muted"> · {LABELS[rating]}</span>}</legend>
+        <legend>Puanınız{rating > 0 && <span className="muted">: {LABELS[rating]}</span>}</legend>
         {[1, 2, 3, 4, 5].map((n) => (
           <label key={n} className={n <= rating ? 'on' : ''}>
             <input type="radio" name="puan" value={n} checked={rating === n} onChange={() => setRating(n)} />
@@ -111,7 +111,7 @@ function ReviewForm({ courseId, initial, onSaved, onCancel }) {
       <FormField label="Yorumunuz (isteğe bağlı)" as="textarea" value={comment} maxLength={1000} onChange={(e) => setComment(e.target.value)} />
       {error && <p className="field-error" role="alert">{error}</p>}
       <div className="form-actions">
-        <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? 'Kaydediliyor…' : 'Değerlendirmeyi Kaydet'}</button>
+        <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? 'Kaydediliyor…' : 'Değerlendirmeyi kaydet'}</button>
         {onCancel && <button type="button" className="btn btn-ghost" onClick={onCancel}>Vazgeç</button>}
       </div>
     </form>

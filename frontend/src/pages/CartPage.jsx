@@ -1,13 +1,17 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useCart } from '../cart/useCart'
+import { LineName } from '../components/Line'
 import { formatPrice } from '../utils/format'
+import { usePageTitle } from '../utils/usePageTitle'
 
 export default function CartPage() {
   const { cart, error: loadError, remove, checkout } = useCart()
   const navigate = useNavigate()
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+
+  usePageTitle('Sepetim')
 
   const run = async (action) => {
     setBusy(true)
@@ -37,7 +41,7 @@ export default function CartPage() {
       {(error || loadError) && <div className="alert alert-error" role="alert">{error || loadError}</div>}
 
       {cart?.items.length === 0 && (
-        <div className="empty-state card">
+        <div className="empty-state">
           <h2>Sepetiniz boş</h2>
           <p>Ücretli kursları sepete ekleyip birlikte satın alabilirsiniz.</p>
           <Link to="/" className="btn btn-primary">Kursları keşfet</Link>
@@ -46,14 +50,15 @@ export default function CartPage() {
 
       {cart?.items.length > 0 && (
         <div className="detail-layout">
-          <ul className="card cart-list">
+          <ul className="cart-list">
             {cart.items.map((item) => (
               <li key={item.courseId}>
                 <div>
-                  <Link to={`/kurs/${item.courseId}`} className="strong-link">{item.title}</Link>
-                  <span className="muted block">{item.category} · {item.instructorName}</span>
+                  <LineName category={item.category} />
+                  <Link to={`/kurs/${item.courseId}`} className="strong-link block">{item.title}</Link>
+                  <span className="muted block">{item.instructorName}</span>
                 </div>
-                <strong>{formatPrice(item.price)}</strong>
+                <strong className="price">{formatPrice(item.price)}</strong>
                 <button type="button" className="btn btn-ghost btn-sm danger-text" disabled={busy}
                   onClick={() => run(() => remove(item.courseId))}>Çıkar<span className="sr-only">: {item.title}</span></button>
               </li>
@@ -65,7 +70,7 @@ export default function CartPage() {
               <div><dt>Toplam</dt><dd className="price">{formatPrice(cart.total)}</dd></div>
             </dl>
             <button type="button" className="btn btn-primary btn-block" disabled={busy} onClick={buy}>
-              {busy ? 'İşleniyor…' : 'Satın Al'}
+              {busy ? 'İşleniyor…' : 'Satın al'}
             </button>
             <p className="field-hint">Bu bir demo satın almadır: kart bilgisi istenmez, para çekilmez. Kurslar hesabınıza hemen eklenir.</p>
           </aside>

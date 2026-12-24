@@ -24,6 +24,7 @@ const DEFAULT_MESSAGES = {
   403: 'Bu işlem için yetkiniz yok.',
   404: 'Aradığınız kayıt bulunamadı.',
   409: 'Bu kayıt zaten mevcut.',
+  429: 'Çok fazla deneme yapıldı. Biraz bekleyip yeniden deneyin.',
   500: 'Sunucuda beklenmeyen bir hata oluştu.',
 }
 

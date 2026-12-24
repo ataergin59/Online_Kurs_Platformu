@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { api } from '../api/client'
+import { usePageTitle } from '../utils/usePageTitle'
 
 const LETTERS = ['A', 'B', 'C', 'D']
 
@@ -12,6 +13,8 @@ export default function QuizPage() {
   const [result, setResult] = useState(null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+
+  usePageTitle(quiz && `Bitirme sınavı: ${quiz.courseTitle}`)
 
   useEffect(() => {
     api(`/courses/${id}/quiz`).then(setQuiz).catch((err) => setError(err.message))
@@ -57,10 +60,10 @@ export default function QuizPage() {
   return (
     <section className="quiz-page">
       <nav aria-label="Konum" className="breadcrumb">
-        <Link to={`/kurs/${id}`}>{quiz.courseTitle}</Link> <span aria-hidden="true">/</span> Bitirme sınavı
+        <Link to={`/kurs/${id}`}>{quiz.courseTitle}</Link>
       </nav>
-      <h1>Bitirme Sınavı</h1>
-      <p className="muted">{quiz.questions.length} soru · geçme puanı {quiz.passScore} · istediğiniz kadar tekrar girebilirsiniz</p>
+      <h1 style={{ marginBottom: '0.75rem' }}>Bitirme sınavı</h1>
+      <p className="muted" style={{ margin: '0 0 2.5rem' }}>{quiz.questions.length} soru var, geçme puanı {quiz.passScore}. İstediğiniz kadar tekrar girebilirsiniz.</p>
 
       {result && (
         <div className={`card quiz-result ${result.passed ? 'passed' : 'failed'}`} role="status">
@@ -85,7 +88,7 @@ export default function QuizPage() {
         {quiz.questions.map((q, i) => {
           const wrong = result?.wrongQuestionIds.includes(q.id)
           return (
-            <fieldset key={q.id} className={`card question ${result ? (wrong ? 'wrong' : 'right') : ''}`} disabled={Boolean(result)}>
+            <fieldset key={q.id} className={`question ${result ? (wrong ? 'wrong' : 'right') : ''}`} disabled={Boolean(result)}>
               <legend>{i + 1}. {q.text}</legend>
               {q.options.map((option, oi) => (
                 <label key={LETTERS[oi]} className={answers[q.id] === oi ? 'selected' : ''}>
@@ -94,14 +97,14 @@ export default function QuizPage() {
                   <span><strong>{LETTERS[oi]})</strong> {option}</span>
                 </label>
               ))}
-              {result && <p className={wrong ? 'field-error' : 'right-note'}>{wrong ? '✕ Yanlış cevap' : '✓ Doğru cevap'}</p>}
+              {result && <p className={wrong ? 'field-error' : 'right-note'}>{wrong ? 'Yanlış cevap' : 'Doğru cevap'}</p>}
             </fieldset>
           )
         })}
         {error && <div className="alert alert-error" role="alert">{error}</div>}
         {!result && (
           <div className="form-actions">
-            <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? 'Değerlendiriliyor…' : 'Sınavı Bitir'}</button>
+            <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? 'Değerlendiriliyor…' : 'Sınavı bitir'}</button>
             <span className="muted">{answered}/{quiz.questions.length} cevaplandı</span>
           </div>
         )}

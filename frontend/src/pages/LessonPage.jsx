@@ -2,8 +2,11 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api } from '../api/client'
 import { useAuth } from '../auth/useAuth'
-import ProgressBar from '../components/ProgressBar'
+import { CheckIcon } from '../components/Icons'
+import { LineBand, StopList } from '../components/Line'
+import QuestionSection from '../components/QuestionSection'
 import { formatMinutes } from '../utils/format'
+import { usePageTitle } from '../utils/usePageTitle'
 import { youtubeEmbed } from '../utils/video'
 
 /** Ders izleme ekranı: solda ders, sağda bölüm listesi. Bölüm tamamlandıkça ilerleme artar. */
@@ -24,6 +27,7 @@ export default function LessonPage() {
     [id],
   )
   useEffect(() => { loadCourse() }, [loadCourse, user])
+  usePageTitle(course?.lessons.find((l) => l.id === currentId)?.title)
 
   useEffect(() => {
     let cancelled = false
@@ -52,10 +56,23 @@ export default function LessonPage() {
   const next = lessons[index + 1]
   const lesson = fetched.id === currentId ? fetched.data : null
   const lessonError = fetched.id === currentId ? fetched.error : ''
-  const canOpenAll = course.isEnrolled || isAdmin || user?.instructorId === course.instructorId
+  const canOpenAll = course.isEnrolled || isAdmin || (user?.instructorId != null && user.instructorId === course.instructorId)
   const embed = lesson?.videoUrl ? youtubeEmbed(lesson.videoUrl) : null
   const finished = course.isEnrolled && course.progressPercent === 100
   const url = (l) => `/kurs/${id}/ders/${l.id}`
+  const isManager = isAdmin || (user?.instructorId != null && user.instructorId === course.instructorId)
+
+  const stops = lessons.map((l) => {
+    const open = canOpenAll || l.isFreePreview
+    const isCurrent = l.id === currentId
+    return {
+      key: l.id,
+      title: l.title,
+      to: open ? url(l) : null,
+      current: isCurrent,
+      state: l.isCompleted ? 'passed' : isCurrent ? 'here' : open ? '' : 'locked',
+    }
+  })
 
   const setCompleted = async (completed) => {
     setBusy(true)
@@ -76,15 +93,14 @@ export default function LessonPage() {
 
   return (
     <article>
-      <nav aria-label="Konum" className="breadcrumb">
-        <Link to="/">Kurslar</Link> <span aria-hidden="true">/</span> <Link to={`/kurs/${id}`}>{course.title}</Link>
-      </nav>
+      <LineBand category={course.category}>
+        <nav aria-label="Konum" className="breadcrumb"><Link to={`/kurs/${id}`}>{course.title}</Link></nav>
+        <h1>{summary?.title ?? 'Bölüm'}</h1>
+        {summary && <p className="band-meta"><span>Bölüm {index + 1} / {lessons.length}</span><span>{formatMinutes(summary.durationMinutes)}</span></p>}
+      </LineBand>
 
       <div className="detail-layout player-layout">
-        <div className="card lesson-view">
-          {summary && <p className="muted lesson-position">Bölüm {index + 1} / {lessons.length} · {formatMinutes(summary.durationMinutes)}</p>}
-          <h1>{summary?.title ?? 'Bölüm'}</h1>
-
+        <div>
           {lessonError && (
             <div className="alert alert-error" role="alert">
               {canOpenAll ? lessonError : 'Bu bölümü görmek için kursa kayıt olmalısınız.'}{' '}
@@ -101,7 +117,7 @@ export default function LessonPage() {
                 </div>
               )}
               {lesson.videoUrl && !embed && (
-                <p><a href={lesson.videoUrl} target="_blank" rel="noopener noreferrer">Ders videosunu aç ↗</a></p>
+                <p><a href={lesson.videoUrl} target="_blank" rel="noopener noreferrer">Ders videosunu yeni sekmede aç</a></p>
               )}
               {/* İçerik düz metin olarak basılır; React özel karakterleri kodlar (XSS koruması). */}
               <p className="description lesson-text">{lesson.content || 'Bu bölüm için içerik girilmemiş.'}</p>
@@ -111,17 +127,18 @@ export default function LessonPage() {
           {actionError && <div className="alert alert-error" role="alert">{actionError}</div>}
 
           <div className="player-actions">
-            {previous ? <Link to={url(previous)} className="btn btn-ghost">← Önceki</Link> : <span />}
+            {previous ? <Link to={url(previous)} className="btn btn-ghost">Önceki</Link> : null}
+            <span className="spacer" />
             {course.isEnrolled && lesson && (summary?.isCompleted ? (
               <span className="done-note">
-                ✓ Tamamlandı <button type="button" className="link-btn" disabled={busy} onClick={() => setCompleted(false)}>Geri al</button>
+                <CheckIcon /> Tamamlandı <button type="button" className="link-btn" disabled={busy} onClick={() => setCompleted(false)}>Geri al</button>
               </span>
             ) : (
               <button type="button" className="btn btn-primary" disabled={busy} onClick={() => setCompleted(true)}>
                 {busy ? 'Kaydediliyor…' : next ? 'Tamamladım, devam et' : 'Tamamladım'}
               </button>
             ))}
-            {next && (canOpenAll || next.isFreePreview) ? <Link to={url(next)} className="btn btn-ghost">Sonraki →</Link> : <span />}
+            {next && (canOpenAll || next.isFreePreview) ? <Link to={url(next)} className="btn btn-ghost">Sonraki</Link> : null}
           </div>
 
           {!canOpenAll && lesson && (
@@ -131,34 +148,14 @@ export default function LessonPage() {
             </div>
           )}
           {finished && <FinishBox course={course} />}
+          {canOpenAll && summary && (
+            <QuestionSection key={currentId} courseId={id} lessonId={currentId} canAsk={course.isEnrolled} canAnswer={isManager} />
+          )}
         </div>
 
-        <aside className="card player-side" aria-label="Bölümler">
-          {course.isEnrolled && (
-            <div className="side-progress">
-              <p>İlerleme <strong>%{course.progressPercent}</strong></p>
-              <ProgressBar value={course.progressPercent} />
-            </div>
-          )}
-          <ol className="player-list">
-            {lessons.map((l, i) => {
-              const open = canOpenAll || l.isFreePreview
-              const content = (
-                <>
-                  <span className={`lesson-no ${l.isCompleted ? 'done' : ''}`}>{l.isCompleted ? '✓' : i + 1}</span>
-                  <span>{l.title}{l.isCompleted && <span className="sr-only"> (tamamlandı)</span>}</span>
-                  {!open && <span aria-label="Kilitli">🔒</span>}
-                </>
-              )
-              return (
-                <li key={l.id}>
-                  {open
-                    ? <Link to={url(l)} aria-current={l.id === currentId ? 'page' : undefined}>{content}</Link>
-                    : <span className="locked">{content}</span>}
-                </li>
-              )
-            })}
-          </ol>
+        <aside className="player-side" aria-label="Bölümler">
+          {course.isEnrolled && <p className="muted">Kursun %{course.progressPercent} kadarını tamamladınız.</p>}
+          <StopList category={course.category} stops={stops} tracked={course.isEnrolled} compact />
         </aside>
       </div>
     </article>

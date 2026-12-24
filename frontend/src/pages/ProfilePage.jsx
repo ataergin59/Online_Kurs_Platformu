@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { api } from '../api/client'
 import { useAuth } from '../auth/useAuth'
 import FormField from '../components/FormField'
+import { usePageTitle } from '../utils/usePageTitle'
 
 /** Eğitmenin herkese açık profil bilgilerini düzenlediği ekran. */
 export default function ProfilePage() {
@@ -18,6 +19,8 @@ export default function ProfilePage() {
       .then((i) => setForm({ title: i.title, expertise: i.expertise, bio: i.bio }))
       .catch((err) => setMessage(err.message))
   }, [user.instructorId])
+
+  usePageTitle('Profilim')
 
   const update = (e) => setForm((f) => ({ ...f, [e.target.name]: e.target.value }))
 

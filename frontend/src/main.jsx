@@ -4,7 +4,11 @@ import { BrowserRouter } from 'react-router-dom'
 import App from './App'
 import { AuthProvider } from './auth/AuthContext'
 import { CartProvider } from './cart/CartContext'
-import './index.css'
+import '@fontsource-variable/sofia-sans/wght.css'
+import '@fontsource-variable/sofia-sans-condensed/wght.css'
+import './styles/base.css'
+import './styles/lines.css'
+import './styles/pages.css'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
