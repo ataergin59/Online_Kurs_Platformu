@@ -124,7 +124,7 @@ API farklı bir adresteyse `VITE_API_TARGET` ortam değişkeni ile değiştirile
 
 ## Örnek Kullanıcılar
 
-Örnek verilerde 12 kullanıcı, 9 kategoride 21 kurs (1 tanesi taslak), bu kurslara ait 76 bölüm ve 25 kayıt bulunur.
+Örnek verilerde 12 kullanıcı, 9 kategoride 21 kurs (1 tanesi taslak), bu kurslara ait 76 bölüm ve 25 kayıt bulunur. 11 ücretsiz önizleme dersinde YouTube'dan gömülmüş Türkçe bir video vardır; videolar kendi kanallarına aittir.
 Tüm örnek hesapların şifresi `Seed:DefaultPassword` değeridir. Örnek ayar dosyasında bu değer **`Demo1234!`** olarak verilmiştir.
 
 | Rol | Ad Soyad | E-posta |

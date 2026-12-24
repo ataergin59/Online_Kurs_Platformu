@@ -21,6 +21,10 @@ public class SampleContentTests
         Assert.All(await db.Courses.Include(c => c.QuizQuestions).Where(c => c.IsPublished).ToListAsync(), c => Assert.Equal(5, c.QuizQuestions.Count));
         Assert.All(await db.Enrollments.Include(e => e.Completions).Include(e => e.Course.Lessons).ToListAsync(),
             e => Assert.Equal(e.Completions.Count * 100 / e.Course.Lessons.Count, e.ProgressPercent));
+        // Örnek videolar yalnızca ücretsiz önizleme derslerinde ve sitenin gömebildiği biçimde olmalı.
+        var videos = await db.Lessons.Where(l => l.VideoUrl != null).ToListAsync();
+        Assert.Equal(11, videos.Count);
+        Assert.All(videos, l => { Assert.True(l.IsFreePreview); Assert.Matches(@"^https://www\.youtube\.com/watch\?v=[\w-]{11}$", l.VideoUrl); });
         // Sınav sorusunun doğru cevabı karıştırıldıktan sonra da doğru yeri göstermeli.
         var q = await db.QuizQuestions.SingleAsync(x => x.Text.StartsWith("C#'ta 7 / 2"));
         Assert.Equal("3", new[] { q.OptionA, q.OptionB, q.OptionC, q.OptionD }[q.CorrectIndex]);

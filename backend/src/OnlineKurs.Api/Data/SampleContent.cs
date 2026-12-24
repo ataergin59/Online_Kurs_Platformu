@@ -11,6 +11,7 @@ namespace OnlineKurs.Api.Data;
 /// </summary>
 public static class SampleContent
 {
+    // Ders alanları: başlık, süre (dakika), not ve isteğe bağlı YouTube adresi.
     public sealed record SeedCourse(string Instructor, string Title, string Category, CourseLevel Level, decimal Price,
         int DaysAgo, string Description, bool Draft, List<JsonElement[]> Lessons, List<string[]> Quiz);
 
@@ -146,7 +147,8 @@ public static class SampleContent
                 Lessons = seed.Lessons.Select((l, i) => new Lesson
                 {
                     Title = l[0].GetString()!, DurationMinutes = l[1].GetInt32(), Content = l[2].GetString()!,
-                    OrderNo = i + 1, IsFreePreview = i == 0
+                    OrderNo = i + 1, IsFreePreview = i == 0,
+                    VideoUrl = l.Length > 3 ? l[3].GetString() : null
                 }).ToList(),
                 QuizQuestions = Questions(seed)
             };
