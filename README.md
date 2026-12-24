@@ -4,6 +4,15 @@ Eğitmenlerin kurs ve kurs bölümleri (dersler) yayınladığı, öğrencilerin
 Proje bir **React** tek sayfa uygulaması, bir **ASP.NET Core Web API** ve bir **PostgreSQL** veritabanından oluşur.
 Ek özellik olarak API'nin **OpenAPI (Swagger)** ile canlı dokümantasyonu sunulur.
 
+| | |
+| --- | --- |
+| **Canlı site** | https://ataergin59.github.io/Online_Kurs_Platformu/ |
+| **Canlı API dokümantasyonu (Swagger)** | https://online-kurs-platformu-api.onrender.com/swagger |
+| **GitHub deposu** | https://github.com/ataergin59/Online_Kurs_Platformu |
+| **Commit geçmişi** | https://github.com/ataergin59/Online_Kurs_Platformu/commits/main (zip içinde: `git log`) |
+
+> Sunucu ücretsiz planda çalıştığı için uykudaysa ilk açılış bir dakika kadar sürebilir. Canlı siteyi denemek için **Kayıt ol** ile öğrenci veya eğitmen hesabı açabilirsiniz; e-posta onayı istenmez.
+
 ## İçindekiler
 
 - [Kullanılan Teknolojiler](#kullanılan-teknolojiler)
