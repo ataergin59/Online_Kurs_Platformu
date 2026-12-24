@@ -4,8 +4,6 @@ Eğitmenlerin kurs ve kurs bölümleri (dersler) yayınladığı, öğrencilerin
 Proje bir **React** tek sayfa uygulaması, bir **ASP.NET Core Web API** ve bir **PostgreSQL** veritabanından oluşur.
 Ek özellik olarak API'nin **OpenAPI (Swagger)** ile canlı dokümantasyonu sunulur.
 
-![Kurs listesi](docs/screenshots/02-kurs-listesi.png)
-
 ## İçindekiler
 
 - [Kullanılan Teknolojiler](#kullanılan-teknolojiler)
@@ -18,6 +16,7 @@ Ek özellik olarak API'nin **OpenAPI (Swagger)** ile canlı dokümantasyonu sunu
 - [Testler](#testler)
 - [Ekran Görüntüleri](#ekran-görüntüleri)
 - [Proje Yapısı](#proje-yapısı)
+- [Yapay Zekâ Aracı Kullanımı](#yapay-zekâ-aracı-kullanımı)
 
 ## Kullanılan Teknolojiler
 
@@ -213,7 +212,7 @@ Kursla ilgili diğer tablolar: `lesson_completions`, `lesson_questions`, `quiz_q
 
 | Gereksinim | Uygulama |
 | --- | --- |
-| SQL Injection | Tüm sorgular EF Core (LINQ) ile parametreli çalışır. Ham SQL yoktur. Aramada LIKE joker karakterleri (`%`, `_`) kaçışlanır. |
+| SQL Injection | Tüm sorgular EF Core (LINQ) ile parametreli çalışır. Kullanıcı girdisiyle SQL metni oluşturulmaz; tek ham SQL, örnek videoları ekleyen migration'daki sabit komuttur. Aramada LIKE joker karakterleri (`%`, `_`) kaçışlanır. |
 | Şifreler | BCrypt (work factor 11) ile hash'lenir, düz metin hiçbir yerde saklanmaz. Giriş hatasında "kullanıcı yok" ile "şifre yanlış" ayırt edilmez. |
 | Kaba kuvvet | Aynı e-posta için art arda 5 hatalı şifre denemesinden sonra 5 dakika beklenir (429). |
 | Kimlik doğrulama / yetkilendirme | JWT. İmza, süre, issuer ve audience doğrulanır. `[Authorize(Roles = ...)]` ile rol kontrolü yapılır. Ayrıca sahiplik kontrolü vardır: eğitmen yalnızca kendi kursunu, öğrenci yalnızca kendi kaydını değiştirebilir (aksi hâlde 403). |
@@ -226,12 +225,13 @@ Kursla ilgili diğer tablolar: `lesson_completions`, `lesson_questions`, `quiz_q
 ## Testler
 
 ```bash
-cd backend && dotnet test
-cd frontend && npm test
+# depo kök klasöründe
+dotnet test backend/OnlineKurs.sln
+npm --prefix frontend install
+npm --prefix frontend test
 ```
 
 API'de **53** (xUnit), ön yüzde **6** otomatik test bulunur. Testler her push'ta GitHub Actions ile çalışır (`.github/workflows/testler.yml`).
-
 
 - **Birim testleri** (`tests/OnlineKurs.Tests/Unit`): BCrypt hash/doğrulama, JWT içeriği ve süresi, kayıt/kurs/bölüm girdi doğrulama kuralları, sayfalama hesabı.
 - **Ön yüz testleri** (`frontend/tests`): hat renklerinin okunabilirliği, hat kodları, harita geometrisi.
@@ -249,10 +249,8 @@ API'de **53** (xUnit), ön yüzde **6** otomatik test bulunur. Testler her push'
 | | |
 | --- | --- |
 | ![Giriş](docs/screenshots/01-giris.png) **Giriş ekranı** | ![Kurs listesi](docs/screenshots/02-kurs-listesi.png) **Kurs listesi** (kategoriler metro hattı olarak) |
-| ![Kurs detayı](docs/screenshots/03-kurs-detay.png) **Kurs detayı** (kayıtlı öğrenci ders içeriğini görüyor) | ![Kurs düzenleme](docs/screenshots/04-kurs-duzenleme.png) **Kurs düzenleme ve bölüm yönetimi** (eğitmen) |
-| ![Ders](docs/screenshots/07-ders.png) **Ders ve soru-cevap** | ![Eğitmen paneli](docs/screenshots/08-egitmen-paneli.png) **Eğitmen paneli** |
-| ![Kayıtlarım](docs/screenshots/09-kayitlarim.png) **Kayıtlarım** | ![Sertifika](docs/screenshots/10-sertifika.png) **Sertifika** |
-| ![Swagger](docs/screenshots/05-swagger.png) **Swagger: canlı API dokümantasyonu** | ![Mobil](docs/screenshots/06-mobil.png) **Mobil görünüm** (açılır menü) |
+| ![Kurs detayı](docs/screenshots/03-kurs-detay.png) **Kurs detayı** (kayıtlı öğrencinin ilerlemesi) | ![Kurs düzenleme](docs/screenshots/04-kurs-duzenleme.png) **Kurs düzenleme ve bölüm yönetimi** (eğitmen) |
+| ![Swagger](docs/screenshots/05-swagger.png) **Swagger: canlı API dokümantasyonu** | |
 
 ## Proje Yapısı
 
@@ -283,3 +281,16 @@ API'de **53** (xUnit), ön yüzde **6** otomatik test bulunur. Testler her push'
 
 
 Proje konusu, gereksinimlerin belirlenmesi, geliştirme adımlarının sırası ve yapılan değişikliklerin incelenip kabul edilmesi öğrencinin kendisi tarafından yürütülmüştür.
+
+## Yapay Zekâ Aracı Kullanımı
+
+Proje geliştirilirken yapay zekâ destekli bir kodlama asistanından (**Claude Code**) yararlanılmıştır. Kullanım alanları:
+
+- Proje iskeletinin, controller/DTO/entity sınıflarının ve React bileşenlerinin ilk taslaklarının yazılması
+- Hataların ayıklanması: örneğin EF Core'un SQL'e çeviremediği bir LINQ projeksiyonunun düzeltilmesi ve arama kutusu ile tarayıcı geçmişi arasındaki bir senkronizasyon hatası
+- Metro haritası temalı arayüzün, ders altı soru-cevabın, eğitmen özetinin, şifre değiştirmenin ve hatalı giriş sınırının kodlanması; kapsam ve tasarım yönü asistanın önerileri arasından seçilmiştir
+- Örnek ders videolarının YouTube'da aranıp seçilmesi
+- Testlerin, README'nin ve Swagger açıklamalarının hazırlanması
+- Ekranların tarayıcıda otomatik olarak denenmesi ve ekran görüntülerinin alınması
+
+Asistanın doğrudan işlediği commit'lerde yazar olarak "Claude" görünür.
