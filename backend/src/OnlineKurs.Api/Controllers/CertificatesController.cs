@@ -51,5 +51,5 @@ public class CertificatesController : ControllerBase
 
     private static readonly Expression<Func<Certificate, CertificateDto>> ToDto = c => new CertificateDto(
         c.Code, c.User.FullName, c.CourseId, c.Course.Title, c.Course.Instructor.User.FullName,
-        c.Course.Lessons.Sum(l => l.DurationMinutes), c.Score, c.IssuedAt);
+        c.Course.Lessons.Sum(l => l.DurationMinutes), c.Score, c.IssuedAt, c.Course.Category);
 }

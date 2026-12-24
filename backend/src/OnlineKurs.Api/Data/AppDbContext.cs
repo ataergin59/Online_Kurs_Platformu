@@ -20,6 +20,7 @@ public class AppDbContext : DbContext
     public DbSet<OrderItem> OrderItems => Set<OrderItem>();
     public DbSet<Favorite> Favorites => Set<Favorite>();
     public DbSet<Review> Reviews => Set<Review>();
+    public DbSet<LessonQuestion> LessonQuestions => Set<LessonQuestion>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -145,6 +146,15 @@ public class AppDbContext : DbContext
             e.HasOne(x => x.Course).WithMany(c => c.Reviews).HasForeignKey(x => x.CourseId).OnDelete(DeleteBehavior.Cascade);
             e.Property(x => x.Comment).HasMaxLength(1000);
             e.ToTable(t => t.HasCheckConstraint("ck_reviews_rating", "\"Rating\" BETWEEN 1 AND 5"));
+        });
+
+        modelBuilder.Entity<LessonQuestion>(e =>
+        {
+            e.ToTable("lesson_questions");
+            e.Property(x => x.Text).HasMaxLength(1000).IsRequired();
+            e.Property(x => x.Answer).HasMaxLength(2000);
+            e.HasOne(x => x.Lesson).WithMany().HasForeignKey(x => x.LessonId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
         });
 
         modelBuilder.Entity<Order>(e =>

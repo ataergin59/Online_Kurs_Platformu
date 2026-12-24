@@ -65,7 +65,7 @@ export default function QuizManager({ courseId }) {
           {questions.map((q, i) => (
             <li key={q.id} className="question-item">
               <span className="lesson-no">{i + 1}</span>
-              <span className="manage-title">{q.text} <small className="block">Doğru cevap: {LETTERS[q.correctIndex]}) {q.options[q.correctIndex]}</small></span>
+              <span className="manage-title">{q.text} <small>Doğru cevap: {LETTERS[q.correctIndex]}) {q.options[q.correctIndex]}</small></span>
               <button type="button" className="btn btn-ghost btn-sm danger-text" onClick={() => remove(q)}>Sil</button>
             </li>
           ))}
@@ -86,7 +86,7 @@ export default function QuizManager({ courseId }) {
           {errors.options && <p className="field-error" role="alert">{errors.options}</p>}
         </fieldset>
         <div className="form-actions">
-          <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? 'Kaydediliyor…' : 'Soru Ekle'}</button>
+          <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? 'Kaydediliyor…' : 'Soru ekle'}</button>
         </div>
       </form>
     </section>

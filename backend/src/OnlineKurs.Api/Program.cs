@@ -47,6 +47,8 @@ builder.Services.AddAuthorization();
 
 builder.Services.AddScoped<IPasswordHasher, BcryptPasswordHasher>();
 builder.Services.AddScoped<ITokenService, JwtTokenService>();
+builder.Services.AddMemoryCache();
+builder.Services.AddSingleton<ILoginThrottle, LoginThrottle>();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUser, CurrentUser>();
 builder.Services.AddScoped<ICourseAccess, CourseAccessService>();
@@ -73,7 +75,7 @@ builder.Services.AddSwaggerGen(c =>
             **Roller:** `Admin` (her şeyi yönetir), `Instructor` (kendi kurslarını yönetir), `Student` (kurslara kayıt olur).
 
             **Durum kodları:** 200 OK · 201 Created · 204 No Content · 400 doğrulama hatası · 401 giriş gerekli ·
-            403 yetki yok · 404 bulunamadı · 409 çakışma. Hatalar RFC 9110 `ProblemDetails` biçiminde döner.
+            403 yetki yok · 404 bulunamadı · 409 çakışma · 429 çok fazla deneme. Hatalar RFC 9110 `ProblemDetails` biçiminde döner.
             """
     });
 

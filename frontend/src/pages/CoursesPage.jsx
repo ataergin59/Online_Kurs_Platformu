@@ -1,9 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { api } from '../api/client'
 import CourseCard from '../components/CourseCard'
+import NetworkMap, { Bundle } from '../components/NetworkMap'
 import Pagination from '../components/Pagination'
 import { LEVELS } from '../utils/format'
+import { usePageTitle } from '../utils/usePageTitle'
 
 const SORTS = {
   newest: 'En yeni',
@@ -15,12 +17,23 @@ const SORTS = {
   oldest: 'En eski',
 }
 const PAGE_SIZE = 9
+const MAP_PAGE_SIZE = 50 // API'nin izin verdiği en büyük sayfa
+
+/** Haritada her kurs bir durak olduğu için bütün sayfalar toplanır. */
+async function fetchAllCourses() {
+  const page = (n) => api('/courses', { query: { pageSize: MAP_PAGE_SIZE, sort: 'oldest', page: n } })
+  const first = await page(1)
+  const rest = await Promise.all(Array.from({ length: Math.max(0, first.totalPages - 1) }, (_, i) => page(i + 2)))
+  return [first, ...rest].flatMap((p) => p.items)
+}
 
 export default function CoursesPage() {
   const [params, setParams] = useSearchParams()
   // Son tamamlanan isteğin sonucu; hangi sorguya ait olduğu "key" ile tutulur.
   const [fetched, setFetched] = useState({ key: null, data: null, error: '' })
-  const [categories, setCategories] = useState([])
+  const [allCourses, setAllCourses] = useState(null)
+  const [moreOpen, setMoreOpen] = useState(false)
+  const listRef = useRef(null)
 
   const filters = {
     search: params.get('search') ?? '',
@@ -30,6 +43,8 @@ export default function CoursesPage() {
     sort: params.get('sort') ?? 'newest',
     page: Number(params.get('page')) || 1,
   }
+  usePageTitle(filters.category ? `${filters.category} kursları` : '')
+  const categories = [...new Set(allCourses?.map((c) => c.category))].sort((a, b) => a.localeCompare(b, 'tr'))
   const queryKey = params.toString()
   const result = fetched.data
   const error = fetched.error
@@ -44,7 +59,7 @@ export default function CoursesPage() {
   }
 
   useEffect(() => {
-    api('/courses/categories').then(setCategories).catch(() => setCategories([]))
+    fetchAllCourses().then(setAllCourses).catch(() => setAllCourses([]))
   }, [])
 
   useEffect(() => {
@@ -79,63 +94,61 @@ export default function CoursesPage() {
     setParams(next)
   }
 
+  /** Haritadaki hattın adresi; seçili hatta yeniden tıklanınca seçim kalkar. */
+  const lineLink = (category) => {
+    const next = new URLSearchParams(params)
+    next.delete('page')
+    if (filters.category === category) next.delete('category')
+    else next.set('category', category)
+    return { search: next.toString() }
+  }
+  const scrollToList = () => listRef.current?.scrollIntoView({ behavior: 'smooth' })
+
   const clearAll = () => setParams(new URLSearchParams())
   const hasFilters = filters.search || filters.category || filters.level || filters.maxPrice
 
   return (
     <>
       <section className="hero">
-        <h1>Öğrenmeye bugün başlayın</h1>
-        <p>Yazılımdan tasarıma, siber güvenlikten yabancı dile kurslar. Bölümleri tamamlayın, sınavı geçin, sertifikanızı alın.</p>
+        <Bundle />
+        <div className="hero-copy">
+          <h1>Hattınızı seçin, yola çıkın.</h1>
+          <p>Her kurs bir hat, her bölüm bir durak. Son durakta sınav var; geçen sertifikasını alır.</p>
+        </div>
+        <NetworkMap courses={allCourses} selected={filters.category} linkFor={lineLink} onSelect={scrollToList} />
       </section>
 
-      <section aria-labelledby="filtre-baslik" className="filters card">
+      <section ref={listRef} aria-labelledby="filtre-baslik" className="filters card">
         <h2 id="filtre-baslik" className="sr-only">Kurs arama ve filtreleme</h2>
         <form role="search" onSubmit={(e) => { e.preventDefault(); setFilter('search', searchText.trim()) }}>
           <div className="field filter-search">
             <label htmlFor="arama">Kurs ara</label>
-            <input id="arama" type="search" placeholder="Başlık veya açıklamada ara…"
+            <input id="arama" type="search" placeholder="Başlıkta veya açıklamada ara"
               value={searchText} maxLength={100} onChange={(e) => setSearchText(e.target.value)} />
           </div>
-          <div className="field">
-            <label htmlFor="kategori">Kategori</label>
-            <select id="kategori" value={filters.category} onChange={(e) => setFilter('category', e.target.value)}>
-              <option value="">Tümü</option>
-              {categories.map((c) => <option key={c} value={c}>{c}</option>)}
-            </select>
-          </div>
-          <div className="field">
-            <label htmlFor="seviye">Seviye</label>
-            <select id="seviye" value={filters.level} onChange={(e) => setFilter('level', e.target.value)}>
-              <option value="">Tümü</option>
-              {Object.entries(LEVELS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-            </select>
-          </div>
-          <div className="field">
-            <label htmlFor="fiyat">En yüksek fiyat</label>
-            <select id="fiyat" value={filters.maxPrice} onChange={(e) => setFilter('maxPrice', e.target.value)}>
-              <option value="">Fark etmez</option>
-              <option value="0">Yalnızca ücretsiz</option>
-              <option value="200">200 ₺ ve altı</option>
-              <option value="300">300 ₺ ve altı</option>
-              <option value="400">400 ₺ ve altı</option>
-            </select>
-          </div>
-          <div className="field">
-            <label htmlFor="sirala">Sırala</label>
-            <select id="sirala" value={filters.sort} onChange={(e) => setFilter('sort', e.target.value)}>
-              {Object.entries(SORTS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-            </select>
+          <button type="button" className="btn btn-ghost filter-toggle" aria-expanded={moreOpen} aria-controls="diger-filtreler"
+            onClick={() => setMoreOpen((o) => !o)}>
+            Filtreler
+          </button>
+          <div id="diger-filtreler" className={`filter-more ${moreOpen ? 'open' : ''}`}>
+            <Select id="kategori" label="Kategori" value={filters.category} onChange={(v) => setFilter('category', v)}
+              options={[['', 'Tümü'], ...categories.map((c) => [c, c])]} />
+            <Select id="seviye" label="Seviye" value={filters.level} onChange={(v) => setFilter('level', v)}
+              options={[['', 'Tümü'], ...Object.entries(LEVELS)]} />
+            <Select id="fiyat" label="En yüksek fiyat" value={filters.maxPrice} onChange={(v) => setFilter('maxPrice', v)}
+              options={[['', 'Fark etmez'], ['0', 'Yalnızca ücretsiz'], ['200', '200 ₺ ve altı'], ['300', '300 ₺ ve altı'], ['400', '400 ₺ ve altı']]} />
+            <Select id="sirala" label="Sırala" value={filters.sort} onChange={(v) => setFilter('sort', v)} options={Object.entries(SORTS)} />
           </div>
         </form>
       </section>
 
       <section aria-live="polite" aria-busy={loading}>
         <div className="list-head">
-          <p className="muted">
-            {result ? `${result.totalCount} kurs bulundu` : ' '}
-          </p>
-          {hasFilters && <button type="button" className="btn btn-ghost" onClick={clearAll}>Filtreleri temizle</button>}
+          <h2>
+            {filters.search ? `“${filters.search}” araması` : filters.category || 'Bütün kurslar'}
+            {result && <small>{result.totalCount} kurs</small>}
+          </h2>
+          {hasFilters && <button type="button" className="btn btn-ghost btn-sm" onClick={clearAll}>Filtreleri temizle</button>}
         </div>
 
         {error && !loading && <div className="alert alert-error" role="alert">{error}</div>}
@@ -143,8 +156,8 @@ export default function CoursesPage() {
 
         {result && result.items.length === 0 && !loading && (
           <div className="empty-state">
-            <h2>Sonuç bulunamadı</h2>
-            <p>Aramanızı veya filtrelerinizi değiştirmeyi deneyin.</p>
+            <h3>Bu seçimle eşleşen kurs yok</h3>
+            <p>Aramayı kısaltın ya da filtreleri temizleyin.</p>
           </div>
         )}
 
@@ -155,10 +168,20 @@ export default function CoursesPage() {
         )}
 
         {result && (
-          <Pagination page={result.page} totalPages={result.totalPages}
-            onChange={(p) => { setFilter('page', p); window.scrollTo({ top: 0, behavior: 'smooth' }) }} />
+          <Pagination page={result.page} totalPages={result.totalPages} onChange={(p) => { setFilter('page', p); scrollToList() }} />
         )}
       </section>
     </>
+  )
+}
+
+function Select({ id, label, value, options, onChange }) {
+  return (
+    <div className="field">
+      <label htmlFor={id}>{label}</label>
+      <select id={id} value={value} onChange={(e) => onChange(e.target.value)}>
+        {options.map(([v, text]) => <option key={v} value={v}>{text}</option>)}
+      </select>
+    </div>
   )
 }

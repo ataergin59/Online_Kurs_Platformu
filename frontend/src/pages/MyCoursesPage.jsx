@@ -2,7 +2,11 @@ import { Fragment, useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../api/client'
 import { useAuth } from '../auth/useAuth'
-import { formatDate, formatPrice, LEVELS } from '../utils/format'
+import InstructorSummary from '../components/InstructorSummary'
+import ProgressBar from '../components/ProgressBar'
+import { formatDate, formatPrice, levelPhrase } from '../utils/format'
+import { lineOf, lineStyle } from '../utils/lines'
+import { usePageTitle } from '../utils/usePageTitle'
 
 /** Eğitmenin kendi kursları (taslaklar dahil); yöneticide tüm kurslar. */
 export default function MyCoursesPage() {
@@ -20,6 +24,7 @@ export default function MyCoursesPage() {
   }, [isAdmin, user])
 
   useEffect(() => { load() }, [load])
+  usePageTitle(isAdmin ? 'Tüm kurslar' : 'Kurslarım')
 
   const remove = async (course) => {
     if (!window.confirm(`"${course.title}" kursu ve tüm bölümleri silinsin mi? Bu işlem geri alınamaz.`)) return
@@ -49,16 +54,17 @@ export default function MyCoursesPage() {
     <section>
       <div className="page-head">
         <div>
-          <h1>{isAdmin ? 'Tüm Kurslar' : 'Kurslarım'}</h1>
+          <h1>{isAdmin ? 'Tüm kurslar' : 'Kurslarım'}</h1>
           <p className="muted">{isAdmin ? 'Yönetici olarak tüm kursları düzenleyebilir veya silebilirsiniz.' : 'Oluşturduğunuz kurslar; taslaklar yalnızca size görünür.'}</p>
         </div>
-        <Link to="/kurs/yeni" className="btn btn-primary">+ Yeni Kurs</Link>
+        <Link to="/kurs/yeni" className="btn btn-primary">Yeni kurs</Link>
       </div>
 
       {error && <div className="alert alert-error" role="alert">{error}</div>}
+      {!isAdmin && <InstructorSummary />}
       {!courses && !error && <p className="status">Yükleniyor…</p>}
       {courses && courses.length === 0 && (
-        <div className="empty-state card">
+        <div className="empty-state">
           <h2>Henüz kursunuz yok</h2>
           <p>İlk kursunuzu oluşturup bölümlerini ekleyin.</p>
           <Link to="/kurs/yeni" className="btn btn-primary">Kurs oluştur</Link>
@@ -66,7 +72,7 @@ export default function MyCoursesPage() {
       )}
 
       {courses && courses.length > 0 && (
-        <div className="table-wrap card">
+        <div className="table-wrap">
           <table className="data-table">
             <caption className="sr-only">Kurs listesi</caption>
             <thead>
@@ -87,12 +93,17 @@ export default function MyCoursesPage() {
                   <Fragment key={c.id}>
                     <tr>
                       <td data-label="Kurs">
-                        <Link to={`/kurs/${c.id}`} className="strong-link">{c.title}</Link>
-                        <small className="muted block">{c.category} · {LEVELS[c.level]} · {formatDate(c.createdAt)}</small>
+                        <div className="course-cell">
+                          <span className="line-badge" style={lineStyle(c.category)} title={c.category} aria-hidden="true">{lineOf(c.category).code}</span>
+                          <div>
+                            <Link to={`/kurs/${c.id}`} className="strong-link">{c.title}</Link>
+                            <span className="muted block">{c.category}, {levelPhrase(c.level)}, {formatDate(c.createdAt)}</span>
+                          </div>
+                        </div>
                       </td>
                       {isAdmin && <td data-label="Eğitmen">{c.instructorName}</td>}
                       <td data-label="Durum">
-                        {c.isPublished ? <span className="pill pill-ok">Yayında</span> : <span className="badge-draft">Taslak</span>}
+                        {c.isPublished ? <span className="pill">Yayında</span> : <span className="badge-draft">Taslak</span>}
                       </td>
                       <td data-label="Bölüm">{c.lessonCount}</td>
                       <td data-label="Öğrenci">
@@ -115,11 +126,9 @@ export default function MyCoursesPage() {
                           {Array.isArray(st) && st.length > 0 && (
                             <ul className="student-list">
                               {st.map((s) => (
-                                <li key={s.enrollmentId}>
+                                <li key={s.enrollmentId} style={lineStyle(c.category)}>
                                   <span><strong>{s.fullName}</strong> <small className="muted">{s.email}</small></span>
-                                  <span className="progress" aria-label={`İlerleme %${s.progressPercent}`}>
-                                    <span style={{ width: `${s.progressPercent}%` }} />
-                                  </span>
+                                  <ProgressBar value={s.progressPercent} label={`${s.fullName} ilerlemesi`} />
                                   <small>%{s.progressPercent}</small>
                                 </li>
                               ))}

@@ -11,6 +11,7 @@ namespace OnlineKurs.Api.Data;
 /// </summary>
 public static class SampleContent
 {
+    // Ders alanları: başlık, süre (dakika), not ve isteğe bağlı YouTube adresi.
     public sealed record SeedCourse(string Instructor, string Title, string Category, CourseLevel Level, decimal Price,
         int DaysAgo, string Description, bool Draft, List<JsonElement[]> Lessons, List<string[]> Quiz);
 
@@ -72,6 +73,16 @@ public static class SampleContent
         new("mert", Ingilizce, 0)
     };
 
+    private static readonly (string Student, string Course, int Lesson, string Text, string? Answer)[] SampleQuestions =
+    {
+        ("ali", CSharp, 2, "5 / 2 neden 2 çıkıyor? Sonucu double değişkene atamama rağmen değişmedi.",
+            "Bölme, atamadan önce yapılır ve iki taraf da int olduğu için sonuç int olur. Birini double yapın: 5.0 / 2."),
+        ("elif", CSharp, 4, "Sınıf ile nesne farkını günlük hayattan bir örnekle açıklar mısınız?", null),
+        ("ali", Git, 2, "Yanlış dosyayı git add ile ekledim, commit etmeden nasıl geri alırım?", null),
+        ("burak", Docker, 1, "Kapsayıcı ile sanal makine arasındaki temel fark nedir?",
+            "Sanal makine kendi işletim sistemini çalıştırır, kapsayıcı ise ana makinenin çekirdeğini paylaşır. Bu yüzden daha küçüktür ve hızlı açılır.")
+    };
+
     /// <summary>Sınav sorusu varsa örnek içerik daha önce yüklenmiş demektir.</summary>
     public static Task<bool> IsLoadedAsync(AppDbContext db) => db.QuizQuestions.AnyAsync();
 
@@ -122,6 +133,7 @@ public static class SampleContent
         }
 
         AddActivities();
+        AddSampleQuestions();
         await db.SaveChangesAsync();
         return added;
 
@@ -135,12 +147,27 @@ public static class SampleContent
                 Lessons = seed.Lessons.Select((l, i) => new Lesson
                 {
                     Title = l[0].GetString()!, DurationMinutes = l[1].GetInt32(), Content = l[2].GetString()!,
-                    OrderNo = i + 1, IsFreePreview = i == 0
+                    OrderNo = i + 1, IsFreePreview = i == 0,
+                    VideoUrl = l.Length > 3 ? l[3].GetString() : null
                 }).ToList(),
                 QuizQuestions = Questions(seed)
             };
             db.Courses.Add(course);
             return course;
+        }
+
+        void AddSampleQuestions()
+        {
+            foreach (var q in SampleQuestions)
+            {
+                var lesson = courses.FirstOrDefault(c => c.Title == q.Course)?.Lessons.FirstOrDefault(l => l.OrderNo == q.Lesson);
+                if (lesson is null) continue;
+                db.LessonQuestions.Add(new LessonQuestion
+                {
+                    Lesson = lesson, User = users[$"{q.Student}@onlinekurs.com"], Text = q.Text, CreatedAt = now.AddDays(-2),
+                    Answer = q.Answer, AnsweredAt = q.Answer is null ? null : now.AddDays(-1)
+                });
+            }
         }
 
         void AddActivities()

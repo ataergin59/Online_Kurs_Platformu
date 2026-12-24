@@ -18,19 +18,18 @@ Ek özellik olarak API'nin **OpenAPI (Swagger)** ile canlı dokümantasyonu sunu
 - [Testler](#testler)
 - [Ekran Görüntüleri](#ekran-görüntüleri)
 - [Proje Yapısı](#proje-yapısı)
-- [Yapay Zekâ Aracı Kullanımı](#yapay-zekâ-aracı-kullanımı)
 
 ## Kullanılan Teknolojiler
 
 | Katman | Teknoloji |
 | --- | --- |
-| Ön yüz | React 19, React Router 6, Vite, saf CSS (duyarlı tasarım) |
+| Ön yüz | React 19, React Router 6, Vite, saf CSS (duyarlı tasarım), Sofia Sans yazı tipi |
 | API | ASP.NET Core 8 Web API (controller tabanlı) |
 | ORM | Entity Framework Core 8 + Npgsql |
 | Veritabanı | PostgreSQL 16 |
 | Kimlik doğrulama | JWT (Bearer) + BCrypt şifre hash'leme |
 | API dokümantasyonu | OpenAPI 3 / Swagger UI (Swashbuckle) |
-| Test | xUnit, ASP.NET Core `WebApplicationFactory`, EF Core InMemory |
+| Test | xUnit, ASP.NET Core `WebApplicationFactory`, EF Core InMemory; ön yüzde Node'un yerleşik test aracı |
 
 ## Özellikler
 
@@ -39,8 +38,8 @@ Ek özellik olarak API'nin **OpenAPI (Swagger)** ile canlı dokümantasyonu sunu
 | Rol | Yapabildikleri |
 | --- | --- |
 | Ziyaretçi | Yayınlanmış kursları listeler, arar, filtreler, kurs detayını ve bölüm başlıklarını görür |
-| Öğrenci (`Student`) | Kursa kayıt olur, kayıtlı olduğu kursların ders içeriklerini görür, ilerlemesini günceller, kaydını siler |
-| Eğitmen (`Instructor`) | Kurs oluşturur; **yalnızca kendi** kurslarını düzenler/siler, bölüm ekler, kursa kayıtlı öğrencileri görür, profilini günceller |
+| Öğrenci (`Student`) | Ücretsiz kursa kayıt olur, ücretli kursu sepetten satın alır (demo ödeme), dersleri tamamlar, bitirme sınavına girip sertifika alır, derslerin altında soru sorar, kursu puanlar, favorilere ekler |
+| Eğitmen (`Instructor`) | Kurs oluşturur; **yalnızca kendi** kurslarını düzenler/siler, bölüm ve sınav sorusu ekler, kursa kayıtlı öğrencileri görür, soruları yanıtlar, öğrenci sayısı, tamamlama oranı ve satış özetini izler, profilini günceller |
 | Yönetici (`Admin`) | Tüm kursları (taslaklar dahil) görür, düzenler, siler; herhangi bir eğitmen adına kurs açar |
 
 **Ekranlar (ön yüz)**
@@ -49,13 +48,20 @@ Ek özellik olarak API'nin **OpenAPI (Swagger)** ile canlı dokümantasyonu sunu
 | --- | --- | --- |
 | Giriş | `/giris` | E-posta + şifre ile giriş |
 | Kayıt | `/kayit` | Öğrenci veya eğitmen hesabı oluşturma |
-| Kurs listesi | `/` | Arama, kategori/seviye/fiyat filtresi, sıralama, sayfalama (filtreler adres çubuğunda tutulur) |
+| Kurs listesi | `/` | Kategorilerin metro hattı olarak çizildiği harita, arama, kategori/seviye/fiyat filtresi, sıralama, sayfalama (filtreler adres çubuğunda tutulur) |
 | Kurs detayı | `/kurs/:id` | Açıklama, bölümler, kursa kayıt, kayıtlıysa ders içerikleri |
 | Kurs ekleme / düzenleme | `/kurs/yeni`, `/kurs/:id/duzenle` | Kurs bilgileri + bölüm ekleme/düzenleme/silme |
-| Kurslarım | `/kurslarim` | Eğitmenin kursları (admin için tüm kurslar), öğrenci listesi ve ilerlemeleri |
-| Kayıtlarım | `/kayitlarim` | Öğrencinin kursları, ilerleme güncelleme, kayıttan çıkma |
+| Ders | `/kurs/:id/ders/:lessonId` | Ders notu ve videosu, tamamlama, soru-cevap |
+| Bitirme sınavı | `/kurs/:id/sinav` | Bütün bölümler bitince açılır, geçme puanı 70 |
+| Sertifika | `/sertifika/:kod` | Yazdırılabilir; kodu bilen herkes doğrulayabilir |
+| Eğitmen sayfası | `/egitmen/:id` | Tanıtım ve yayınlanmış kursları |
+| Kurslarım | `/kurslarim` | Eğitmen özeti, cevap bekleyen sorular, kurslar (admin için tüm kurslar), öğrenci listesi ve ilerlemeleri |
+| Kayıtlarım | `/kayitlarim` | Öğrencinin kursları, ilerlemesi, sertifikaları, kayıttan çıkma |
+| Sepet, siparişler, favoriler | `/sepet`, `/siparislerim`, `/favorilerim` | Demo satın alma, sipariş geçmişi, kaydedilen kurslar |
+| Hesabım | `/hesabim` | Hesap bilgileri ve şifre değiştirme |
+| Profilim | `/profilim` | Eğitmenin herkese açık tanıtım bilgileri |
 
-Arayüz semantik HTML5 (`header`, `nav`, `main`, `article`, `aside`, `section`, `footer`) ile yazılmıştır. Klavye ile kullanım ve ekran okuyucular için etiketler eklenmiştir. Tasarım 360 px telefondan masaüstüne kadar uyumludur: mobilde açılır menü kullanılır, tablolar kart görünümüne geçer.
+Arayüz semantik HTML5 (`header`, `nav`, `main`, `article`, `aside`, `section`, `footer`) ile yazılmıştır. Klavye ile kullanım ve ekran okuyucular için etiketler eklenmiştir. Tasarım 360 px telefondan masaüstüne kadar uyumludur: mobilde açılır menü kullanılır, harita listeye, tablolar alt alta satırlara döner. Görünümün kuralları [`docs/tasarim.md`](docs/tasarim.md) dosyasındadır.
 
 ## Kurulum ve Çalıştırma
 
@@ -118,7 +124,7 @@ API farklı bir adresteyse `VITE_API_TARGET` ortam değişkeni ile değiştirile
 
 ## Örnek Kullanıcılar
 
-Örnek verilerde 6 kullanıcı, 4 kategoride 9 kurs (biri taslak), bu kurslara ait 28 bölüm ve 6 kayıt bulunur.
+Örnek verilerde 12 kullanıcı, 9 kategoride 21 kurs (1 tanesi taslak), bu kurslara ait 76 bölüm ve 25 kayıt bulunur. 11 ücretsiz önizleme dersinde YouTube'dan gömülmüş Türkçe bir video vardır; videolar kendi kanallarına aittir.
 Tüm örnek hesapların şifresi `Seed:DefaultPassword` değeridir. Örnek ayar dosyasında bu değer **`Demo1234!`** olarak verilmiştir.
 
 | Rol | Ad Soyad | E-posta |
@@ -128,7 +134,13 @@ Tüm örnek hesapların şifresi `Seed:DefaultPassword` değeridir. Örnek ayar 
 | Eğitmen | Mehmet Kaya | mehmet@onlinekurs.com |
 | Eğitmen | Zeynep Demir | zeynep@onlinekurs.com |
 | Öğrenci | Ali Öztürk | ali@onlinekurs.com |
+| Eğitmen | Can Arslan | can@onlinekurs.com |
+| Eğitmen | Derya Aydın | derya@onlinekurs.com |
 | Öğrenci | Elif Şahin | elif@onlinekurs.com |
+| Öğrenci | Burak Çelik | burak@onlinekurs.com |
+| Öğrenci | Selin Koç | selin@onlinekurs.com |
+| Öğrenci | Deniz Aksoy | deniz@onlinekurs.com |
+| Öğrenci | Mert Yıldız | mert@onlinekurs.com |
 
 ## API Uç Noktaları
 
@@ -137,8 +149,9 @@ Uç noktaların tamamı Swagger arayüzünde örnek isteklerle denenebilir: önc
 | Metot | Uç nokta | Yetki | Başarılı | Hata kodları |
 | --- | --- | --- | --- | --- |
 | POST | `/api/auth/register` | Herkes | 201 | 400, 409 |
-| POST | `/api/auth/login` | Herkes | 200 | 400, 401 |
+| POST | `/api/auth/login` | Herkes | 200 | 400, 401, 429 |
 | GET | `/api/auth/me` | Giriş yapmış | 200 | 401 |
+| POST | `/api/auth/change-password` | Giriş yapmış | 204 | 400, 401, 429 |
 | GET | `/api/courses?search=&category=&level=&instructorId=&minPrice=&maxPrice=&sort=&page=&pageSize=` | Herkes | 200 | 400 |
 | GET | `/api/courses/categories` | Herkes | 200 | |
 | GET | `/api/courses/{id}` | Herkes | 200 | 404 |
@@ -158,6 +171,13 @@ Uç noktaların tamamı Swagger arayüzünde örnek isteklerle denenebilir: önc
 | GET | `/api/instructors?search=` | Herkes | 200 | 400 |
 | GET | `/api/instructors/{id}` | Herkes | 200 | 404 |
 | PUT | `/api/instructors/me` | Eğitmen | 200 | 400, 401, 403, 404 |
+| GET | `/api/instructors/me/summary` | Eğitmen | 200 | 401, 403, 404 |
+| GET | `/api/courses/{courseId}/lessons/{lessonId}/questions` | Kayıtlı öğrenci, kursun eğitmeni, Admin | 200 | 401, 403, 404 |
+| POST | `/api/courses/{courseId}/lessons/{lessonId}/questions` | Kayıtlı öğrenci | 201 | 400, 401, 403, 404 |
+| PUT | `/api/courses/{courseId}/lessons/{lessonId}/questions/{id}/answer` | Kursun eğitmeni, Admin | 200 | 400, 401, 403, 404 |
+| DELETE | `/api/courses/{courseId}/lessons/{lessonId}/questions/{id}` | Soran öğrenci, kursun eğitmeni, Admin | 204 | 401, 403, 404 |
+
+Sepet ve siparişler (`/api/cart`, `/api/orders/me`), favoriler (`/api/favorites`), değerlendirmeler (`/api/courses/{id}/reviews`), sınav (`/api/courses/{id}/quiz`) ve sertifika (`/api/certificates`) uç noktaları Swagger'da açıklanmıştır.
 
 Hata cevapları RFC 9110 `ProblemDetails` biçimindedir. Doğrulama hatalarında `errors` alanı, alan bazında Türkçe mesajlar içerir.
 
@@ -184,6 +204,8 @@ users (Id, FullName, Email UNIQUE, PasswordHash, Role, CreatedAt)
                  UNIQUE (UserId, CourseId), CHECK (ProgressPercent BETWEEN 0 AND 100)
 ```
 
+Kursla ilgili diğer tablolar: `lesson_completions`, `lesson_questions`, `quiz_questions`, `certificates`, `reviews`, `favorites`, `cart_items`, `orders`, `order_items`.
+
 - Kurs silinince bölümleri ve kayıtları da silinir (`ON DELETE CASCADE`).
 - Kursu olan bir eğitmen profili silinemez (`ON DELETE RESTRICT`).
 
@@ -193,6 +215,7 @@ users (Id, FullName, Email UNIQUE, PasswordHash, Role, CreatedAt)
 | --- | --- |
 | SQL Injection | Tüm sorgular EF Core (LINQ) ile parametreli çalışır. Ham SQL yoktur. Aramada LIKE joker karakterleri (`%`, `_`) kaçışlanır. |
 | Şifreler | BCrypt (work factor 11) ile hash'lenir, düz metin hiçbir yerde saklanmaz. Giriş hatasında "kullanıcı yok" ile "şifre yanlış" ayırt edilmez. |
+| Kaba kuvvet | Aynı e-posta için art arda 5 hatalı şifre denemesinden sonra 5 dakika beklenir (429). |
 | Kimlik doğrulama / yetkilendirme | JWT. İmza, süre, issuer ve audience doğrulanır. `[Authorize(Roles = ...)]` ile rol kontrolü yapılır. Ayrıca sahiplik kontrolü vardır: eğitmen yalnızca kendi kursunu, öğrenci yalnızca kendi kaydını değiştirebilir (aksi hâlde 403). |
 | Sunucu tarafı doğrulama | DataAnnotations (`Required`, `StringLength`, `Range`, `EmailAddress`, `RegularExpression`, `IValidatableObject`). Geçersiz istekler 400 döner. Video adresleri yalnızca `http/https` olabilir (`javascript:` engellenir). |
 | XSS | React tüm içeriği metin olarak basar (otomatik HTML kodlama). Projede `dangerouslySetInnerHTML` kullanılmaz. Dış bağlantılar `rel="noopener noreferrer"` ile açılır. |
@@ -203,26 +226,32 @@ users (Id, FullName, Email UNIQUE, PasswordHash, Role, CreatedAt)
 ## Testler
 
 ```bash
-cd backend
-dotnet test
+cd backend && dotnet test
+cd frontend && npm test
 ```
 
-**35 otomatik test** (xUnit) bulunur:
+API'de **53** (xUnit), ön yüzde **6** otomatik test bulunur. Testler her push'ta GitHub Actions ile çalışır (`.github/workflows/testler.yml`).
+
 
 - **Birim testleri** (`tests/OnlineKurs.Tests/Unit`): BCrypt hash/doğrulama, JWT içeriği ve süresi, kayıt/kurs/bölüm girdi doğrulama kuralları, sayfalama hesabı.
+- **Ön yüz testleri** (`frontend/tests`): hat renklerinin okunabilirliği, hat kodları, harita geometrisi.
 - **Entegrasyon testleri** (`tests/OnlineKurs.Tests/Integration`): API, `WebApplicationFactory` ile bellekte ayağa kaldırılır ve gerçek HTTP istekleriyle test edilir. Veritabanı olarak EF Core InMemory kullanılır, PostgreSQL gerekmez. Kapsanan konular:
   - 201 / 400 / 401 / 403 / 404 / 409 durum kodları
   - Eğitmenin başkasının kursunu düzenleyememesi
   - Ders içeriğine yalnızca kayıttan sonra erişilebilmesi
   - Sayfalama ve filtreleme
+  - Sepet, sınav, sertifika, değerlendirme ve soru-cevap akışları
+  - Şifre değiştirme ve hatalı giriş sınırı
   - Swagger dokümanının erişilebilirliği
 
 ## Ekran Görüntüleri
 
 | | |
 | --- | --- |
-| ![Giriş](docs/screenshots/01-giris.png) **Giriş ekranı** | ![Kurs listesi](docs/screenshots/02-kurs-listesi.png) **Kurs listesi** (kategori filtresi + popülerliğe göre sıralama) |
+| ![Giriş](docs/screenshots/01-giris.png) **Giriş ekranı** | ![Kurs listesi](docs/screenshots/02-kurs-listesi.png) **Kurs listesi** (kategoriler metro hattı olarak) |
 | ![Kurs detayı](docs/screenshots/03-kurs-detay.png) **Kurs detayı** (kayıtlı öğrenci ders içeriğini görüyor) | ![Kurs düzenleme](docs/screenshots/04-kurs-duzenleme.png) **Kurs düzenleme ve bölüm yönetimi** (eğitmen) |
+| ![Ders](docs/screenshots/07-ders.png) **Ders ve soru-cevap** | ![Eğitmen paneli](docs/screenshots/08-egitmen-paneli.png) **Eğitmen paneli** |
+| ![Kayıtlarım](docs/screenshots/09-kayitlarim.png) **Kayıtlarım** | ![Sertifika](docs/screenshots/10-sertifika.png) **Sertifika** |
 | ![Swagger](docs/screenshots/05-swagger.png) **Swagger: canlı API dokümantasyonu** | ![Mobil](docs/screenshots/06-mobil.png) **Mobil görünüm** (açılır menü) |
 
 ## Proje Yapısı
@@ -231,11 +260,11 @@ dotnet test
 ├── backend/
 │   ├── OnlineKurs.sln
 │   ├── src/OnlineKurs.Api/
-│   │   ├── Controllers/      # Auth, Courses, Lessons, Enrollments, Instructors
+│   │   ├── Controllers/      # Auth, Courses, Lessons, LessonQuestions, Enrollments, Cart, Quiz...
 │   │   ├── Data/             # AppDbContext, DataSeeder, Migrations/
 │   │   ├── Dtos/             # İstek/cevap modelleri ve doğrulama kuralları
-│   │   ├── Entities/         # User, Instructor, Course, Lesson, Enrollment
-│   │   ├── Services/         # BCrypt, JWT, oturumdaki kullanıcı, kurs erişim kuralları
+│   │   ├── Entities/         # User, Course, Lesson, LessonQuestion, Enrollment, Order...
+│   │   ├── Services/         # BCrypt, JWT, giriş sınırı, ilerleme, kurs erişim kuralları
 │   │   ├── Swagger/          # OpenAPI filtreleri
 │   │   └── Program.cs
 │   └── tests/OnlineKurs.Tests/  # Unit/ ve Integration/
@@ -243,10 +272,10 @@ dotnet test
 │   └── src/
 │       ├── api/              # fetch sarmalayıcısı (JWT, hata çevirisi)
 │       ├── auth/             # oturum bağlamı
-│       ├── components/       # Layout, FormField, Pagination, CourseCard, LessonManager...
-│       └── pages/            # Giriş, Kayıt, Liste, Detay, Form, Kurslarım, Kayıtlarım
+│       ├── components/       # Layout, NetworkMap, Line, CourseCard, QuestionSection...
+│       └── pages/            # Giriş, Liste, Kurs, Ders, Sınav, Kurslarım, Kayıtlarım...
 ├── database/schema.sql       # Migration'lardan üretilmiş şema betiği
-├── docs/screenshots/
+├── docs/                     # tasarim.md ve ekran görüntüleri
 ├── docker-compose.yml        # Geliştirme için PostgreSQL
 └── .env.example
 ```

@@ -109,7 +109,7 @@ export default function LessonManager({ courseId }) {
           {lessons.map((l) => (
             <li key={l.id} className={editingId === l.id ? 'editing' : ''}>
               <span className="lesson-no">{l.orderNo}</span>
-              <span className="manage-title">{l.title} <small>{formatMinutes(l.durationMinutes)}{l.isFreePreview && ' · önizleme'}</small></span>
+              <span className="manage-title">{l.title} <small>{formatMinutes(l.durationMinutes)}{l.isFreePreview && ', ücretsiz önizleme'}</small></span>
               <button type="button" className="btn btn-ghost btn-sm" onClick={() => startEdit(l.id)}>Düzenle</button>
               <button type="button" className="btn btn-ghost btn-sm danger-text" onClick={() => remove(l)}>Sil</button>
             </li>
@@ -138,7 +138,7 @@ export default function LessonManager({ courseId }) {
         </label>
         <div className="form-actions">
           <button type="submit" className="btn btn-primary" disabled={busy}>
-            {busy ? 'Kaydediliyor…' : editingId ? 'Bölümü Kaydet' : 'Bölüm Ekle'}
+            {busy ? 'Kaydediliyor…' : editingId ? 'Bölümü kaydet' : 'Bölüm ekle'}
           </button>
           {editingId && <button type="button" className="btn btn-ghost" onClick={() => reset()}>Vazgeç</button>}
         </div>

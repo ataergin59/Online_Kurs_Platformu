@@ -6,6 +6,7 @@ import FormField from '../components/FormField'
 import LessonManager from '../components/LessonManager'
 import QuizManager from '../components/QuizManager'
 import { LEVELS } from '../utils/format'
+import { usePageTitle } from '../utils/usePageTitle'
 
 const EMPTY = { title: '', description: '', category: '', level: 'Beginner', price: '0', isPublished: false, instructorId: '' }
 
@@ -47,6 +48,8 @@ export default function CourseFormPage() {
       .catch((err) => setMessage(err.message))
       .finally(() => setLoading(false))
   }, [id, isEdit, isAdmin, user])
+
+  usePageTitle(isEdit ? 'Kursu düzenle' : 'Yeni kurs')
 
   const update = (e) => {
     const { name, value, type, checked } = e.target
@@ -103,9 +106,9 @@ export default function CourseFormPage() {
   return (
     <section className="form-page">
       <nav aria-label="Konum" className="breadcrumb">
-        <Link to="/kurslarim">Kurslarım</Link> <span aria-hidden="true">/</span> {isEdit ? 'Kursu düzenle' : 'Yeni kurs'}
+        <Link to="/kurslarim">{isAdmin ? 'Tüm kurslar' : 'Kurslarım'}</Link>
       </nav>
-      <h1>{isEdit ? 'Kursu Düzenle' : 'Yeni Kurs Oluştur'}</h1>
+      <h1>{isEdit ? 'Kursu düzenle' : 'Yeni kurs oluştur'}</h1>
 
       <div className="form-layout">
         <form className="card form-grid" onSubmit={handleSubmit} noValidate aria-labelledby="kurs-bilgileri">
@@ -118,7 +121,7 @@ export default function CourseFormPage() {
             error={errors.description} maxLength={4000} hint="Kursta neler öğretileceğini kısaca anlatın." />
 
           <div className="form-row">
-            <FormField label="Kategori" name="category" value={form.category} onChange={update} error={errors.category}
+            <FormField label="Kategori (hat)" name="category" value={form.category} onChange={update} error={errors.category}
               list="kategori-listesi" maxLength={60} required />
             <datalist id="kategori-listesi">
               {categories.map((c) => <option key={c} value={c} />)}
@@ -147,7 +150,7 @@ export default function CourseFormPage() {
 
           <div className="form-actions">
             <button type="submit" className="btn btn-primary" disabled={submitting || message.startsWith('Bu kursu')}>
-              {submitting ? 'Kaydediliyor…' : isEdit ? 'Değişiklikleri Kaydet' : 'Kursu Oluştur'}
+              {submitting ? 'Kaydediliyor…' : isEdit ? 'Değişiklikleri kaydet' : 'Kursu oluştur'}
             </button>
             {isEdit && <Link to={`/kurs/${id}`} className="btn btn-ghost">Kurs sayfasını gör</Link>}
           </div>
